@@ -736,8 +736,17 @@ class Api:
         if not path or not os.path.isfile(path):
             return {"error": "文件不存在：" + str(path)}
         try:
+            # 跟随预览的「缩进」开关：config.json 的 indent_paths 按文件路径记录了哪些文档开了首行缩进
+            indent = False
+            try:
+                cfg = load_config()
+                indent_paths = (cfg.get("indent_paths") or {}) if isinstance(cfg, dict) else {}
+                indent = bool(indent_paths.get(path))
+            except Exception:
+                indent = False
             text = _read_text(path)                     # 只读，编码自动识别
-            buf = md2docx.md_to_docx(text, base_dir=os.path.dirname(os.path.abspath(path)))
+            buf = md2docx.md_to_docx(text, base_dir=os.path.dirname(os.path.abspath(path)),
+                                    indent=indent)
         except Exception as e:
             return {"error": "转换失败：%r" % (e,)}
         default = os.path.splitext(os.path.basename(path))[0] + ".docx"

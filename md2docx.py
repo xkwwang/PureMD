@@ -229,9 +229,10 @@ def _make_md():
 
 # ---------------------------------------------------------------- 转换器
 class _Converter:
-    def __init__(self, doc, base_dir=None):
+    def __init__(self, doc, base_dir=None, indent=False):
         self.doc = doc
         self.base_dir = base_dir or ""
+        self.indent = indent            # 普通正文段落是否首行缩进 2 字符（跟随预览「缩进」开关）
         # 块级状态
         self.para = None            # 当前段落 {style, segs, prefix, hanging, quote}
         self.pending_style = None   # heading_open 记下，等 paragraph_open 消费
@@ -306,6 +307,10 @@ class _Converter:
             pf.first_line_indent = Cm(-0.45)
         elif left > 0:
             pf.left_indent = Cm(left)
+        # 跟随预览「缩进」开关：仅普通正文段落首行缩进 2 字符；
+        # 标题 / 列表项（hanging）/ 引用（quote）/ 表格单元格（不走 _flush）均不缩进
+        if self.indent and info["style"] is None and not info["hanging"] and not info["quote"]:
+            pf.first_line_indent = Pt(22)
         if info["prefix"]:
             p.add_run(info["prefix"])
         for seg in info["segs"]:
@@ -622,13 +627,16 @@ class _Converter:
 
 
 # ---------------------------------------------------------------- 对外 API
-def md_to_docx(text, base_dir=None):
-    """把 Markdown 文本转成 .docx，返回 BytesIO（调用方负责落盘）。"""
+def md_to_docx(text, base_dir=None, indent=False):
+    """把 Markdown 文本转成 .docx，返回 BytesIO（调用方负责落盘）。
+
+    indent=True 时普通正文段落首行缩进 2 个汉字（与预览「缩进」开关一致）。
+    """
     md = _make_md()
     tokens = md.parse(text or "")
     doc = Document()
     _setup_document(doc)
-    conv = _Converter(doc, base_dir)
+    conv = _Converter(doc, base_dir, indent=indent)
     conv.walk(tokens)
     buf = io.BytesIO()
     doc.save(buf)
