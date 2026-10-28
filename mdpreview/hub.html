@@ -1077,7 +1077,7 @@ body.beige .exp-pane{background:#e6dcc3;}
   </div>
   <div id="tablist"></div>
   <div id="exportMenu" class="popmenu">
-    <div class="hli" id="expPdf" title="走系统打印对话框，选“另存为 PDF”">导出 PDF</div>
+    <div class="hli" id="expPdf" title="生成 PDF：先预览排版，可调字体/字号/方向/页边距，再保存">导出 PDF</div>
     <div class="hli" id="expWord" title="保存为可编辑的 .docx Word 文件">导出 Word</div>
   </div>
   <div id="expPrev" class="exp-scrim">
@@ -2906,7 +2906,14 @@ body.beige .exp-pane{background:#e6dcc3;}
     }
 
     // 导出 Word：先弹「左设置 + 右 A4 拟真预览」对话框，确认后再交给 Python 转换保存
-    function openExportPreview() {
+    function openExportPreview(mode) {
+      mode = (mode === "pdf") ? "pdf" : "docx";       // 两种导出共用同一套预览界面
+      window.__exportMode = mode;
+      var isPdf = (mode === "pdf");
+      var ttl = document.querySelector(".exp-title");
+      if (ttl) ttl.textContent = isPdf ? "导出 PDF" : "导出 Word";
+      var bt = document.getElementById("epExport");
+      if (bt) bt.textContent = isPdf ? "导出 PDF…" : "导出 Word…";
       var t = activeTab();
       if (!t || !t.path) { setStatus("当前没有可导出的文档"); return; }
       var html = "";
@@ -2982,6 +2989,21 @@ body.beige .exp-pane{background:#e6dcc3;}
     function exportDocx() {                        // 兼容入口：不带预览直接导出
       var t = activeTab();
       if (t && t.path) doExportDocx(t, undefined);
+    }
+
+    // 导出 PDF：交给 Python 静默生成（不走系统打印对话框）
+    function doExportPdf(t, opts) {
+      if (!hasApi() || !window.pywebview.api.export_pdf) {
+        setStatus("导出 PDF 失败：当前版本不支持，请用「导出 Word」或更新程序"); return;
+      }
+      setStatus("正在生成 PDF…");
+      window.pywebview.api.export_pdf(t.path, opts).then(function (r) {
+        if (r && r.ok) setStatus("已导出 PDF：" + r.path);
+        else if (r && r.error) setStatus("导出 PDF 失败：" + r.error);
+        else setStatus("已取消导出");
+      }).catch(function (e) {
+        setStatus("导出 PDF 失败：" + (e && e.message ? e.message : e));
+      });
     }
 
     function doExportDocx(t, opts) {
@@ -3118,7 +3140,7 @@ body.beige .exp-pane{background:#e6dcc3;}
         var exb = document.getElementById("exportBtn");
         if (exb) exb.addEventListener("click", function (e) { e.stopPropagation(); toggleExportMenu(); });
         var ep = document.getElementById("expPdf");
-        if (ep) ep.addEventListener("click", function () { toggleExportMenu(false); exportPdf(); });
+        if (ep) ep.addEventListener("click", function () { toggleExportMenu(false); openExportPreview("pdf"); });
         var ew = document.getElementById("expWord");
         if (ew) ew.addEventListener("click", function () { toggleExportMenu(false); openExportPreview(); });
         // 导出预览对话框：关闭 / 取消 / 选项联动 / 执行导出
@@ -3144,7 +3166,8 @@ body.beige .exp-pane{background:#e6dcc3;}
           var opts = collectExportOpts();
           saveExportOpts();
           closeExportPreview();
-          doExportDocx(t, opts);
+          if (window.__exportMode === "pdf") doExportPdf(t, opts);
+          else doExportDocx(t, opts);
         });
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") {

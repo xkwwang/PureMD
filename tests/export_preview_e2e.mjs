@@ -178,6 +178,33 @@ async function main() {
   const closed = await cdp.eval(`document.getElementById('expPrev').style.display`);
   check(closed === "none", "点关闭按钮后预览对话框关闭");
 
+  // ---- PDF 模式：同一个预览界面，标题/按钮随模式切换 ----
+  // 注意：这里只验证界面，绝不点「导出 PDF…」按钮，否则会弹出原生保存对话框把测试挂住。
+  await cdp.eval(`document.getElementById('exportBtn').click()`);
+  await sleep(150);
+  await cdp.eval(`document.getElementById('expPdf').click()`);
+  await sleep(400);
+  const pdfShown = await cdp.eval(`document.getElementById('expPrev').style.display`);
+  check(pdfShown === "flex", "点「导出 PDF」也弹出同一个预览对话框");
+  const pdfTitle = await cdp.eval(`document.querySelector('.exp-title').textContent`);
+  check(pdfTitle === "导出 PDF", "对话框标题变为「导出 PDF」（实际：" + pdfTitle + "）");
+  const pdfBtn = await cdp.eval(`document.getElementById('epExport').textContent`);
+  check(pdfBtn === "导出 PDF…", "主按钮变为「导出 PDF…」（实际：" + pdfBtn + "）");
+  const pdfContent = await cdp.eval(
+    `document.getElementById('epContent').textContent.indexOf('正文段落一')>=0`);
+  check(pdfContent, "PDF 模式预览内容同样取自当前文档");
+  await cdp.eval(`document.getElementById('expPrevClose').click()`);
+
+  await cdp.eval(`document.getElementById('exportBtn').click()`);
+  await sleep(150);
+  await cdp.eval(`document.getElementById('expWord').click()`);
+  await sleep(300);
+  const wTitle = await cdp.eval(`document.querySelector('.exp-title').textContent`);
+  const wBtn = await cdp.eval(`document.getElementById('epExport').textContent`);
+  check(wTitle === "导出 Word" && wBtn === "导出 Word…",
+        "切回「导出 Word」时标题与按钮文案复原（" + wTitle + " / " + wBtn + "）");
+  await cdp.eval(`document.getElementById('expPrevClose').click()`);
+
   cdp.close();
   await sleep(300);
   killMine();

@@ -453,10 +453,17 @@ def native_pick_folder():
 SAVE_FILTER_C = "Word 文档 (*.docx)\0*.docx\0所有文件\0*.*\0"
 SAVE_FILTER_PS = "Word 文档 (*.docx)|*.docx|所有文件 (*.*)|*.*"
 SAVE_TITLE = "导出为 Word 文档"
+# PDF 用同一套原生保存对话框（不走系统打印界面）
+SAVE_FILTER_C_PDF = "PDF 文档 (*.pdf)\0*.pdf\0所有文件\0*.*\0"
+SAVE_FILTER_PS_PDF = "PDF 文档 (*.pdf)|*.pdf|所有文件 (*.*)|*.*"
+SAVE_TITLE_PDF = "导出为 PDF"
 
 
-def _save_dialog_comdlg(default_name):
-    """Win32 GetSaveFileNameW：快、零子进程。返回路径或 None（取消）。"""
+def _save_dialog_comdlg(default_name, filter_c=SAVE_FILTER_C, title=SAVE_TITLE, defext="docx"):
+    """Win32 GetSaveFileNameW：快、零子进程。返回路径或 None（取消）。
+
+    filter_c / title / defext 可换，用于导出 PDF 时复用同一套对话框。
+    """
     from ctypes import wintypes, byref, c_wchar_p, create_unicode_buffer, windll
 
     class OPENFILENAMEW(ctypes.Structure):
@@ -476,14 +483,14 @@ def _save_dialog_comdlg(default_name):
         ]
 
     buf = create_unicode_buffer(4096)
-    buf.value = default_name or "document.docx"
+    buf.value = default_name or ("document." + defext)
     ofn = OPENFILENAMEW()
     ofn.lStructSize = ctypes.sizeof(OPENFILENAMEW)
-    ofn.lpstrFilter = SAVE_FILTER_C
+    ofn.lpstrFilter = filter_c
     ofn.lpstrFile = ctypes.cast(buf, wintypes.LPWSTR)
     ofn.nMaxFile = 4096
-    ofn.lpstrTitle = SAVE_TITLE
-    ofn.lpstrDefExt = "docx"
+    ofn.lpstrTitle = title
+    ofn.lpstrDefExt = defext
     # OFN_EXPLORER | OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY
     ofn.Flags = 0x00080000 | 0x00000002 | 0x00000800 | 0x00000004
     if not windll.comdlg32.GetSaveFileNameW(byref(ofn)):
@@ -491,16 +498,16 @@ def _save_dialog_comdlg(default_name):
     return buf.value or None
 
 
-def _save_dialog_powershell(default_name):
+def _save_dialog_powershell(default_name, filter_ps=SAVE_FILTER_PS, title=SAVE_TITLE, defext="docx"):
     """回退：PowerShell(-STA) WinForms SaveFileDialog。返回路径或 None。"""
-    safe = (default_name or "document.docx").replace("'", "''")
+    safe = (default_name or ("document." + defext)).replace("'", "''")
     script = (
         "Add-Type -AssemblyName System.Windows.Forms;"
         "$d = New-Object System.Windows.Forms.SaveFileDialog;"
-        "$d.Title = '" + SAVE_TITLE + "';"
-        "$d.Filter = '" + SAVE_FILTER_PS + "';"
+        "$d.Title = '" + title + "';"
+        "$d.Filter = '" + filter_ps + "';"
         "$d.FileName = '" + safe + "';"
-        "$d.DefaultExt = 'docx';"
+        "$d.DefaultExt = '" + defext + "';"
         "$d.OverwritePrompt = $true;"
         "if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.FileName }"
     )
@@ -522,6 +529,106 @@ def native_save_dialog(default_name):
             return _save_dialog_powershell(default_name), None
         except Exception as e2:
             return None, "comdlg32: %r；PowerShell: %r" % (e1, e2)
+
+
+def native_save_dialog_pdf(default_name):
+    """PDF 版保存对话框：与 docx 同一套原生实现，只换过滤器与标题。"""
+    try:
+        return _save_dialog_comdlg(default_name, SAVE_FILTER_C_PDF, SAVE_TITLE_PDF, "pdf"), None
+    except Exception as e1:
+        try:
+            return _save_dialog_powershell(default_name, SAVE_FILTER_PS_PDF, SAVE_TITLE_PDF, "pdf"), None
+        except Exception as e2:
+            return None, "comdlg32: %r；PowerShell: %r" % (e1, e2)
+
+
+# ---------------------------------------------------------------- 静默生成 PDF
+def _find_edge():
+    """找到可用于无头打印的 Chromium：优先 Edge，回退 WebView2 Runtime（PureMD 本就依赖它）。"""
+    cands = [
+        os.path.join(os.environ.get("PROGRAMFILES(X86)", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    ]
+    for c in cands:
+        try:
+            if c and os.path.isfile(c):
+                return c
+        except Exception:
+            pass
+    for base in (r"C:\Program Files (x86)\Microsoft\EdgeWebView\Application",
+                 r"C:\Program Files\Microsoft\EdgeWebView\Application",
+                 os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "EdgeWebView", "Application")):
+        try:
+            if base and os.path.isdir(base):
+                vers = sorted([d for d in os.listdir(base)
+                               if os.path.isdir(os.path.join(base, d))], reverse=True)
+                for v in vers:
+                    p = os.path.join(base, v, "msedgewebview2.exe")
+                    if os.path.isfile(p):
+                        return p
+        except Exception:
+            pass
+    return None
+
+
+# A4 打印模板：排版规则与导出预览界面（hub.html 的 .exp-paper）保持一致
+PRINT_TPL = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>__TITLE__</title>
+<style>
+@page { size: A4 __ORIENT__; margin: __MTB__mm __MLR__mm; }
+html,body{margin:0;padding:0;background:#fff;}
+body{font-family:"__FONT__","Times New Roman",serif;font-size:__SIZE__pt;line-height:1.6;color:#000;}
+h1,h2,h3,h4,h5,h6{font-family:"黑体",sans-serif;color:#000;margin:14pt 0 6pt;line-height:1.4;}
+h1{font-size:1.7em} h2{font-size:1.5em} h3{font-size:1.3em}
+h4{font-size:1.15em} h5{font-size:1em} h6{font-size:1em}
+p{margin:0 0 6pt;}
+__INDENT__
+ul,ol{margin:6pt 0;padding-left:22pt;} li{margin:2pt 0;}
+blockquote{margin:8pt 0;padding:4pt 0 4pt 10pt;border-left:3px solid #d0d7de;color:#57606a;}
+pre{background:#f6f8fa;border:1px solid #e1e4e8;padding:6pt 8pt;font-family:Consolas,monospace;font-size:9pt;white-space:pre-wrap;border-radius:4px;margin:8pt 0;}
+code{font-family:Consolas,monospace;background:#f0f1f3;padding:1px 3px;font-size:.9em;}
+pre code{background:transparent;padding:0;}
+table{border-collapse:collapse;margin:8pt 0;font-size:.95em;}
+th,td{border:1px solid #bfc4c9;padding:3pt 6pt;}
+th{background:#edeff2;font-weight:bold;}
+img{max-width:100%;}
+a{color:#0969da;}
+hr{border:none;border-top:1px solid #d0d7de;margin:10pt 0;}
+</style></head>
+<body__BODYCLS__>__BODY__</body></html>"""
+
+
+def _build_print_html(text, md_path, opts):
+    """按导出选项组装待打印 HTML：字体 / 字号 / 方向 / 页边距 / 缩进 与预览一致。"""
+    opts = opts if isinstance(opts, dict) else {}
+    body = md2docx._make_md().render(text or "")        # 与预览同一套 markdown-it 参数
+    try:                                                 # 本地图片转 data URI，保证 PDF 里能显示
+        images = _inline_local_images(text, md_path)
+        if images:
+            def _rep(m):
+                pre, src = m.group(1), m.group(2)
+                return ('<img%ssrc="%s"' % (pre, images[src])) if src in images else m.group(0)
+            body = re.sub(r'<img([^>]*?)src="([^"]+)"', _rep, body)
+    except Exception:
+        pass
+    mtb, mlr = {"narrow": ("12.7", "12.7"), "wide": ("25.4", "50.8")}.get(
+        opts.get("margin") or "normal", ("25.4", "31.8"))
+    indent = bool(opts.get("indent"))
+    orient = "landscape" if opts.get("orientation") == "landscape" else "portrait"
+    font = opts.get("font") or "宋体"
+    try:
+        size = float(opts.get("size")) if opts.get("size") else 11
+    except Exception:
+        size = 11
+    html = PRINT_TPL
+    html = html.replace("__TITLE__", os.path.splitext(os.path.basename(md_path))[0])
+    html = html.replace("__ORIENT__", orient).replace("__MTB__", mtb).replace("__MLR__", mlr)
+    html = html.replace("__FONT__", font).replace("__SIZE__", "%g" % size)
+    html = html.replace("__INDENT__", "body.indent>p{text-indent:2em;}" if indent else "")
+    html = html.replace("__BODYCLS__", ' class="indent"' if indent else "")
+    html = html.replace("__BODY__", body)
+    return html
 
 
 def _open_dialog_comdlg_multi():
@@ -775,6 +882,60 @@ class Api:
                 f.write(buf.getvalue())
         except Exception as e:
             return {"error": "写入失败：%r" % (e,)}
+        return {"ok": True, "path": target}
+
+    def export_pdf(self, path, opts=None):
+        """静默生成 PDF：渲染 → 调 Edge/Chromium 无头打印，**不弹系统打印对话框**。
+
+        opts 同 export_docx（indent / orientation / font / size / margin）。
+        返回 {"ok": True, "path": ...}；用户取消返回 None；失败返回 {"error": ...}。
+        """
+        if not path or not os.path.isfile(path):
+            return {"error": "文件不存在：" + str(path)}
+        edge = _find_edge()
+        if not edge:
+            return {"error": "未找到 Edge / WebView2 运行时，无法生成 PDF"}
+        try:
+            opts = opts if isinstance(opts, dict) else {}
+            text = _read_text(path)                     # 只读
+            html = _build_print_html(text, path, opts)
+        except Exception as e:
+            return {"error": "渲染失败：%r" % (e,)}
+        default = os.path.splitext(os.path.basename(path))[0] + ".pdf"
+        target, err = native_save_dialog_pdf(default)
+        if err:
+            return {"error": "无法打开保存对话框：" + err}
+        if not target:
+            return None                                  # 用户取消
+        if not target.lower().endswith(".pdf"):
+            target += ".pdf"
+        import tempfile
+        tmpd = None
+        try:
+            tmpd = tempfile.mkdtemp(prefix="puremd_pdf_")
+            tmp_html = os.path.join(tmpd, "doc.html")
+            with open(tmp_html, "w", encoding="utf-8") as f:
+                f.write(html)
+            url = "file:///" + tmp_html.replace("\\", "/")
+            cmd = [edge, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                   "--user-data-dir=" + os.path.join(tmpd, "profile"),
+                   "--print-to-pdf=" + target, url]
+            subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=180, creationflags=0x08000000)
+            if not os.path.isfile(target):               # 旧版 Chromium 只认 --headless
+                cmd[1] = "--headless"
+                subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               timeout=180, creationflags=0x08000000)
+            if not os.path.isfile(target):
+                return {"error": "PDF 生成失败（打印进程未产出文件）"}
+        except Exception as e:
+            return {"error": "生成 PDF 失败：%r" % (e,)}
+        finally:
+            if tmpd:
+                try:
+                    shutil.rmtree(tmpd, ignore_errors=True)
+                except Exception:
+                    pass
         return {"ok": True, "path": target}
 
     def set_watch(self, path, on):
