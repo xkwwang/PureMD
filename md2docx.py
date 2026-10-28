@@ -17,6 +17,7 @@ from html import unescape
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
+from docx.enum.section import WD_ORIENT
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -37,6 +38,11 @@ LINK_HEX = "0969DA"                    # 链接颜色
 QUOTE_GRAY = RGBColor(0x57, 0x60, 0x6A)
 PLACEHOLDER_GRAY = RGBColor(0x8B, 0x94, 0x9E)
 IMG_MAX_CM = 15.5                      # 图片最大宽度（A4 减去页边距）
+MARGINS = {                            # 页边距（上下, 左右）cm：对应 Word 的 普通 / 窄 / 宽
+    "normal": (2.54, 3.18),
+    "narrow": (1.27, 1.27),
+    "wide":   (2.54, 5.08),
+}
 CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 TAG_RE = re.compile(r"<[^>]+>")
 DATA_URI_RE = re.compile(r"^data:[^;,]*(;base64)?,(.*)$", re.S)
@@ -155,17 +161,22 @@ def _add_hyperlink(paragraph, url, text, bold=False, italic=False, strike=False)
 
 
 # ---------------------------------------------------------------- 文档骨架
-def _setup_document(doc):
+def _setup_document(doc, orientation="portrait", font=None, size=None, margin="normal"):
     """A4 + 统一字体规范 + 中性色标题。
 
     字体（中文公文惯例）：
       - 中文标题 → 黑体；中文正文 → 宋体
       - 英文与数字一律 Times New Roman（标题、正文、表格、超链接均走此规则）
       - 代码块 / 行内代码例外：保持 Consolas 等宽，不随正文方案
+
+    orientation : portrait 纵向（21×29.7cm）/ landscape 横向（29.7×21cm）
+    font        : 正文中文正文字体（宋体 / 黑体 / 仿宋）；西文恒为 Times New Roman
+    size        : 正文字号 pt（默认 11）
+    margin      : normal / narrow / wide 三档页边距（见 MARGINS）
     """
     normal = doc.styles["Normal"]
-    normal.font.size = Pt(11)
-    _set_style_fonts(normal, LATIN_FONT, BODY_EA_FONT)
+    normal.font.size = Pt(size or 11)
+    _set_style_fonts(normal, LATIN_FONT, font or BODY_EA_FONT)
     for lvl in range(1, 7):
         try:
             st = doc.styles["Heading %d" % lvl]
@@ -174,10 +185,17 @@ def _setup_document(doc):
         except KeyError:
             pass
     sec = doc.sections[0]
-    sec.page_width = Cm(21.0)
-    sec.page_height = Cm(29.7)
-    sec.left_margin = sec.right_margin = Cm(2.5)
-    sec.top_margin = sec.bottom_margin = Cm(2.5)
+    if orientation == "landscape":
+        sec.orientation = WD_ORIENT.LANDSCAPE
+        sec.page_width = Cm(29.7)
+        sec.page_height = Cm(21.0)
+    else:
+        sec.orientation = WD_ORIENT.PORTRAIT
+        sec.page_width = Cm(21.0)
+        sec.page_height = Cm(29.7)
+    tb, lr = MARGINS.get(margin, MARGINS["normal"])
+    sec.left_margin = sec.right_margin = Cm(lr)
+    sec.top_margin = sec.bottom_margin = Cm(tb)
 
 
 def _mark_rule(state, silent):
@@ -229,10 +247,11 @@ def _make_md():
 
 # ---------------------------------------------------------------- 转换器
 class _Converter:
-    def __init__(self, doc, base_dir=None, indent=False):
+    def __init__(self, doc, base_dir=None, indent=False, size=None):
         self.doc = doc
         self.base_dir = base_dir or ""
         self.indent = indent            # 普通正文段落是否首行缩进 2 字符（跟随预览「缩进」开关）
+        self.size = size or 11          # 正文字号 pt（缩进量 = 2 个汉字 = 2 × 字号）
         # 块级状态
         self.para = None            # 当前段落 {style, segs, prefix, hanging, quote}
         self.pending_style = None   # heading_open 记下，等 paragraph_open 消费
@@ -310,7 +329,7 @@ class _Converter:
         # 跟随预览「缩进」开关：仅普通正文段落首行缩进 2 字符；
         # 标题 / 列表项（hanging）/ 引用（quote）/ 表格单元格（不走 _flush）均不缩进
         if self.indent and info["style"] is None and not info["hanging"] and not info["quote"]:
-            pf.first_line_indent = Pt(22)
+            pf.first_line_indent = Pt(2 * self.size)   # 2 个汉字宽（随正文字号变化）
         if info["prefix"]:
             p.add_run(info["prefix"])
         for seg in info["segs"]:
@@ -627,16 +646,21 @@ class _Converter:
 
 
 # ---------------------------------------------------------------- 对外 API
-def md_to_docx(text, base_dir=None, indent=False):
+def md_to_docx(text, base_dir=None, indent=False, orientation="portrait",
+               font=None, size=None, margin="normal"):
     """把 Markdown 文本转成 .docx，返回 BytesIO（调用方负责落盘）。
 
-    indent=True 时普通正文段落首行缩进 2 个汉字（与预览「缩进」开关一致）。
+    indent      : 普通正文段落首行缩进 2 个汉字（与预览「缩进」开关一致）
+    orientation : portrait 纵向 / landscape 横向
+    font        : 正文中文正文字体（宋体 / 黑体 / 仿宋），西文恒为 Times New Roman
+    size        : 正文字号 pt
+    margin      : normal / narrow / wide 页边距
     """
     md = _make_md()
     tokens = md.parse(text or "")
     doc = Document()
-    _setup_document(doc)
-    conv = _Converter(doc, base_dir, indent=indent)
+    _setup_document(doc, orientation=orientation, font=font, size=size, margin=margin)
+    conv = _Converter(doc, base_dir, indent=indent, size=size or 11)
     conv.walk(tokens)
     buf = io.BytesIO()
     doc.save(buf)

@@ -727,26 +727,39 @@ class Api:
         except Exception as e:
             return {"error": "重新渲染失败：%r" % (e,)}
 
-    def export_docx(self, path):
+    def export_docx(self, path, opts=None):
         """把当前 .md 导出为 .docx：读源文件（只读）→ 转换 → 弹保存框 → 写盘。
 
+        opts 为可选 dict（来自导出预览界面）：indent / orientation / font / size / margin。
         返回 {"ok": True, "path": ...}；用户取消返回 None；失败返回 {"error": ...}。
         源 .md 全程只读，不产生任何中间文件。
         """
         if not path or not os.path.isfile(path):
             return {"error": "文件不存在：" + str(path)}
         try:
-            # 跟随预览的「缩进」开关：config.json 的 indent_paths 按文件路径记录了哪些文档开了首行缩进
-            indent = False
-            try:
-                cfg = load_config()
-                indent_paths = (cfg.get("indent_paths") or {}) if isinstance(cfg, dict) else {}
-                indent = bool(indent_paths.get(path))
-            except Exception:
+            opts = opts if isinstance(opts, dict) else {}
+            # 首行缩进：优先用预览界面勾选的值；没给则回退 config 里按文件记录的开关
+            if opts.get("indent") is not None:
+                indent = bool(opts.get("indent"))
+            else:
                 indent = False
+                try:
+                    cfg = load_config()
+                    indent_paths = (cfg.get("indent_paths") or {}) if isinstance(cfg, dict) else {}
+                    indent = bool(indent_paths.get(path))
+                except Exception:
+                    indent = False
+            orientation = opts.get("orientation") or "portrait"
+            font = opts.get("font") or None
+            try:
+                size = float(opts.get("size")) if opts.get("size") else None
+            except Exception:
+                size = None
+            margin = opts.get("margin") or "normal"
             text = _read_text(path)                     # 只读，编码自动识别
             buf = md2docx.md_to_docx(text, base_dir=os.path.dirname(os.path.abspath(path)),
-                                    indent=indent)
+                                    indent=indent, orientation=orientation,
+                                    font=font, size=size, margin=margin)
         except Exception as e:
             return {"error": "转换失败：%r" % (e,)}
         default = os.path.splitext(os.path.basename(path))[0] + ".docx"

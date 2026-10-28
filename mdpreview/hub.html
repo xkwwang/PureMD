@@ -940,6 +940,68 @@
   .hl-item:hover .hl-del2 { opacity: 1; }
   .hl-del2:hover { background: #ffebe9; color: #cf222e; }
   body.dark .hl-del2:hover { background: #5a2a2a; color: #ff7b72; }
+/* ---------- 导出 Word 预览对话框（左设置栏 + 右 A4 拟真预览） ---------- */
+.exp-scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;}
+.exp-dlg{background:#fff;color:#1f2328;border:1px solid #d0d7de;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:94%;height:90%;display:flex;flex-direction:column;overflow:hidden;}
+body.dark .exp-dlg{background:#161b22;color:#c9d1d9;border-color:#30363d;}
+body.beige .exp-dlg{background:#f4ecd8;color:#6b5c46;border-color:#d8cba8;}
+.exp-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #d0d7de;flex:0 0 auto;}
+body.dark .exp-head{border-bottom-color:#30363d;}
+body.beige .exp-head{border-bottom-color:#d8cba8;}
+.exp-title{font-size:14px;font-weight:600;}
+.exp-x{border:none;background:transparent;color:inherit;font-size:15px;cursor:pointer;padding:3px 8px;border-radius:5px;line-height:1;}
+.exp-x:hover{background:#eaeef2;}
+body.dark .exp-x:hover{background:#30363d;}
+body.beige .exp-x:hover{background:#e0d5b8;}
+.exp-body{flex:1 1 auto;display:flex;min-height:0;}
+.exp-side{flex:0 0 272px;border-right:1px solid #d0d7de;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:14px;}
+body.dark .exp-side{border-right-color:#30363d;}
+body.beige .exp-side{border-right-color:#d8cba8;}
+.exp-gt{font-size:12px;font-weight:600;color:#57606a;margin-bottom:8px;}
+body.dark .exp-gt{color:#8b949e;}
+body.beige .exp-gt{color:#8a7a5e;}
+.exp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;}
+.exp-row select{flex:0 1 148px;padding:4px 6px;border:1px solid #d0d7de;border-radius:6px;background:#fff;color:#1f2328;font-size:12px;}
+body.dark .exp-row select{background:#0d1117;color:#c9d1d9;border-color:#30363d;}
+body.beige .exp-row select{background:#fffdf7;color:#6b5c46;border-color:#d8cba8;}
+.exp-check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:10px;}
+.exp-check input[type=checkbox]{width:15px;height:15px;margin:0;}
+.exp-acts{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #d0d7de;}
+body.dark .exp-acts{border-top-color:#30363d;}
+body.beige .exp-acts{border-top-color:#d8cba8;}
+.exp-btn{padding:8px 12px;border:1px solid #d0d7de;border-radius:7px;background:#f6f8fa;color:#1f2328;font-size:13px;cursor:pointer;}
+.exp-btn:hover{background:#eaeef2;}
+.exp-btn.primary{background:#0a84ff;color:#fff;border-color:#0a84ff;font-weight:600;}
+.exp-btn.primary:hover{background:#0069d9;}
+body.dark .exp-btn{background:#21262d;color:#c9d1d9;border-color:#30363d;}
+body.dark .exp-btn:hover{background:#30363d;}
+body.beige .exp-btn{background:#e6dcc3;color:#6b5c46;border-color:#d8cba8;}
+body.beige .exp-btn:hover{background:#e0d5b8;}
+.exp-pane{flex:1 1 auto;background:#f0f2f5;overflow:auto;padding:20px;display:flex;justify-content:center;align-items:flex-start;}
+body.dark .exp-pane{background:#0a0d12;}
+body.beige .exp-pane{background:#e6dcc3;}
+/* A4 拟真纸张：白纸 + Word 排版风格（字体/字号/缩进由 JS 按选项注入） */
+.exp-paper{background:#fff;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.25);width:210mm;min-height:297mm;padding:25.4mm 31.8mm;box-sizing:border-box;font-family:"宋体","Times New Roman",serif;font-size:11pt;line-height:1.6;}
+.exp-paper.landscape{width:297mm;min-height:210mm;}
+.exp-paper .ep-content>*:first-child{margin-top:0;}
+.exp-paper h1,.exp-paper h2,.exp-paper h3,.exp-paper h4,.exp-paper h5,.exp-paper h6{font-family:"黑体","Times New Roman",sans-serif;color:#000;margin:14pt 0 6pt;line-height:1.4;}
+.exp-paper h1{font-size:1.7em;} .exp-paper h2{font-size:1.5em;} .exp-paper h3{font-size:1.3em;}
+.exp-paper h4{font-size:1.15em;} .exp-paper h5{font-size:1em;} .exp-paper h6{font-size:1em;}
+.exp-paper p{margin:0 0 6pt;}
+.exp-paper.indent .ep-content>p{text-indent:2em;}   /* 仅正文顶层段落，列表/表格内不缩进 */
+.exp-paper ul,.exp-paper ol{margin:6pt 0;padding-left:22pt;}
+.exp-paper li{margin:2pt 0;}
+.exp-paper li>p{text-indent:0;}
+.exp-paper blockquote{margin:8pt 0;padding:4pt 0 4pt 10pt;border-left:3px solid #d0d7de;color:#57606a;}
+.exp-paper pre{background:#f6f8fa;border:1px solid #e1e4e8;padding:6pt 8pt;font-family:Consolas,monospace;font-size:9pt;white-space:pre-wrap;border-radius:4px;margin:8pt 0;}
+.exp-paper code{font-family:Consolas,monospace;background:#f0f1f3;padding:1px 3px;font-size:.9em;}
+.exp-paper pre code{background:transparent;padding:0;}
+.exp-paper table{border-collapse:collapse;margin:8pt 0;font-size:.95em;}
+.exp-paper th,.exp-paper td{border:1px solid #bfc4c9;padding:3pt 6pt;}
+.exp-paper th{background:#edeff2;font-weight:bold;}
+.exp-paper img{max-width:100%;}
+.exp-paper a{color:#0969da;}
+.exp-paper hr{border:none;border-top:1px solid #d0d7de;margin:10pt 0;}
 </style>
 </head>
 <body>
@@ -1017,6 +1079,66 @@
   <div id="exportMenu" class="popmenu">
     <div class="hli" id="expPdf" title="走系统打印对话框，选“另存为 PDF”">导出 PDF</div>
     <div class="hli" id="expWord" title="保存为可编辑的 .docx Word 文件">导出 Word</div>
+  </div>
+  <div id="expPrev" class="exp-scrim">
+    <div class="exp-dlg">
+      <div class="exp-head">
+        <span class="exp-title">导出 Word</span>
+        <button class="exp-x" id="expPrevClose" title="关闭">&#10005;</button>
+      </div>
+      <div class="exp-body">
+        <div class="exp-side">
+          <div>
+            <div class="exp-gt">排版</div>
+            <label class="exp-check"><input type="checkbox" id="epIndent"> 正文首行缩进 2 字符</label>
+            <div class="exp-row"><span>正文字体</span>
+              <select id="epFont">
+                <option value="宋体">宋体</option>
+                <option value="黑体">黑体</option>
+                <option value="仿宋">仿宋</option>
+              </select>
+            </div>
+            <div class="exp-row"><span>正文字号</span>
+              <select id="epSize">
+                <option value="10.5">10.5 pt</option>
+                <option value="11" selected>11 pt</option>
+                <option value="12">12 pt</option>
+                <option value="14">14 pt</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="exp-gt">页面</div>
+            <div class="exp-row"><span>纸张方向</span>
+              <select id="epOrient">
+                <option value="portrait">纵向</option>
+                <option value="landscape">横向</option>
+              </select>
+            </div>
+            <div class="exp-row"><span>页边距</span>
+              <select id="epMargin">
+                <option value="normal">普通</option>
+                <option value="narrow">窄</option>
+                <option value="wide">宽</option>
+              </select>
+            </div>
+            <div class="exp-row"><span>预览缩放</span>
+              <select id="epZoom">
+                <option value="fit">适应宽度</option>
+                <option value="100">100%</option>
+              </select>
+            </div>
+          </div>
+          <div class="exp-acts">
+            <button class="exp-btn primary" id="epExport">导出 Word…</button>
+            <button class="exp-btn" id="epCancel">取消</button>
+          </div>
+        </div>
+        <div class="exp-pane" id="epPane">
+          <div class="exp-paper" id="epPaper"><div class="ep-content" id="epContent"></div></div>
+        </div>
+      </div>
+    </div>
   </div>
   <div id="hlPick">
     <div class="hl-row">
@@ -2608,6 +2730,10 @@
             if (sbMode === "hl") renderHlList();
           }
           // 恢复各文件的首行缩进记忆：按路径回填到已存在的标签并即时套用
+          // 恢复上次用的导出选项（字体 / 字号 / 方向 / 边距；缩进仍由打开时的文档状态决定）
+          if (cfg && cfg.export_opts && typeof cfg.export_opts === "object") {
+            applyExportOptsToUi(cfg.export_opts);
+          }
           if (cfg && cfg.indent_paths && typeof cfg.indent_paths === "object") {
             indentPaths = cfg.indent_paths || {};
             for (var ii = 0; ii < tabs.length; ii++) {
@@ -2779,23 +2905,105 @@
       }
     }
 
-    // 导出当前文档为 .docx（Word）：Python 侧转换 + 原生保存对话框
-    function exportDocx() {
+    // 导出 Word：先弹「左设置 + 右 A4 拟真预览」对话框，确认后再交给 Python 转换保存
+    function openExportPreview() {
       var t = activeTab();
       if (!t || !t.path) { setStatus("当前没有可导出的文档"); return; }
+      var html = "";
+      try {
+        var d = t.iframe && t.iframe.contentDocument;
+        var mb = d && d.querySelector(".markdown-body");
+        if (mb) html = mb.innerHTML;              // 复用已渲染正文（含 base64 图片 / 高亮）
+      } catch (e) {}
+      var box = document.getElementById("epContent");
+      if (box) box.innerHTML = html || "<p>（无法读取预览内容）</p>";
+      var ic = document.getElementById("epIndent");
+      if (ic) ic.checked = !!t.indent;            // 缩进默认跟随当前文档的开关状态
+      applyExportOpts(collectExportOpts());
+      var sc = document.getElementById("expPrev");
+      if (sc) sc.style.display = "flex";
+      updatePreviewScale();
+    }
+
+    function closeExportPreview() {
+      var sc = document.getElementById("expPrev");
+      if (sc) sc.style.display = "none";
+    }
+
+    function collectExportOpts() {
+      var g = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
+      var ic = document.getElementById("epIndent");
+      return {
+        indent: !!(ic && ic.checked),
+        orientation: g("epOrient") || "portrait",
+        font: g("epFont") || "宋体",
+        size: parseFloat(g("epSize")) || 11,
+        margin: g("epMargin") || "normal",
+      };
+    }
+
+    // 把选项反映到右侧 A4 拟真预览（字体 / 字号 / 方向 / 边距 / 缩进 / 缩放）
+    function applyExportOpts(o) {
+      var pap = document.getElementById("epPaper");
+      if (!pap) return;
+      pap.style.fontFamily = '"' + (o.font || "宋体") + '", "Times New Roman", serif';
+      pap.style.fontSize = (o.size || 11) + "pt";
+      pap.classList.toggle("landscape", o.orientation === "landscape");
+      pap.classList.toggle("indent", !!o.indent);
+      pap.style.padding = (o.margin === "narrow") ? "12.7mm"
+                        : (o.margin === "wide") ? "25.4mm 50.8mm"
+                        : "25.4mm 31.8mm";
+      updatePreviewScale();
+    }
+
+    function updatePreviewScale() {
+      var pane = document.getElementById("epPane"), pap = document.getElementById("epPaper");
+      if (!pane || !pap) return;
+      var zs = document.getElementById("epZoom");
+      if (zs && zs.value === "100") { pap.style.zoom = "1"; return; }
+      var wpx = pap.classList.contains("landscape") ? 1123 : 794;   // A4 @96dpi
+      var avail = (pane.clientWidth || 600) - 44;
+      pap.style.zoom = String(Math.max(0.3, Math.min(1.4, avail / wpx)));
+    }
+
+    function applyExportOptsToUi(o) {
+      var setv = function (id, v) {
+        var e = document.getElementById(id);
+        if (e && v !== undefined && v !== null && v !== "") e.value = String(v);
+      };
+      setv("epFont", o.font); setv("epSize", o.size);
+      setv("epOrient", o.orientation); setv("epMargin", o.margin);
+    }
+
+    function saveExportOpts() {
+      try { saveCfg({ export_opts: collectExportOpts() }); } catch (e) {}
+    }
+
+    function exportDocx() {                        // 兼容入口：不带预览直接导出
+      var t = activeTab();
+      if (t && t.path) doExportDocx(t, undefined);
+    }
+
+    function doExportDocx(t, opts) {
       if (!hasApi() || !window.pywebview.api.export_docx) {
         setStatus("导出 Word 失败：接口不可用"); return;
       }
       setStatus("正在转换并弹出保存对话框…");
-      window.pywebview.api.export_docx(t.path).then(function (r) {
-        if (r && r.ok) {
-          setStatus("已导出 Word：" + r.path);
-        } else if (r && r.error) {
-          setStatus("导出 Word 失败：" + r.error);
-        } else {
-          setStatus("已取消导出");
+      var handle = function (r) {
+        if (r && r.ok) setStatus("已导出 Word：" + r.path);
+        else if (r && r.error) setStatus("导出 Word 失败：" + r.error);
+        else setStatus("已取消导出");
+      };
+      var api = window.pywebview.api;
+      var p = (opts === undefined) ? api.export_docx(t.path) : api.export_docx(t.path, opts);
+      p.then(handle).catch(function (e) {
+        // 旧版 Python 的 export_docx 只接受一个参数：回退成按默认设置导出
+        if (opts !== undefined) {
+          api.export_docx(t.path).then(handle).catch(function (e2) {
+            setStatus("导出 Word 失败：" + (e2 && e2.message ? e2.message : e2));
+          });
+          return;
         }
-      }).catch(function (e) {
         setStatus("导出 Word 失败：" + (e && e.message ? e.message : e));
       });
     }
@@ -2912,7 +3120,42 @@
         var ep = document.getElementById("expPdf");
         if (ep) ep.addEventListener("click", function () { toggleExportMenu(false); exportPdf(); });
         var ew = document.getElementById("expWord");
-        if (ew) ew.addEventListener("click", function () { toggleExportMenu(false); exportDocx(); });
+        if (ew) ew.addEventListener("click", function () { toggleExportMenu(false); openExportPreview(); });
+        // 导出预览对话框：关闭 / 取消 / 选项联动 / 执行导出
+        var epClose = document.getElementById("expPrevClose");
+        if (epClose) epClose.addEventListener("click", closeExportPreview);
+        var epCancel = document.getElementById("epCancel");
+        if (epCancel) epCancel.addEventListener("click", closeExportPreview);
+        var epScrim = document.getElementById("expPrev");
+        if (epScrim) epScrim.addEventListener("mousedown", function (e) {
+          if (e.target === epScrim) closeExportPreview();
+        });
+        ["epIndent", "epFont", "epSize", "epOrient", "epMargin", "epZoom"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("change", function () {
+            applyExportOpts(collectExportOpts());
+            saveExportOpts();
+          });
+        });
+        var epDo = document.getElementById("epExport");
+        if (epDo) epDo.addEventListener("click", function () {
+          var t = activeTab();
+          if (!t || !t.path) { setStatus("当前没有可导出的文档"); return; }
+          var opts = collectExportOpts();
+          saveExportOpts();
+          closeExportPreview();
+          doExportDocx(t, opts);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            var sc = document.getElementById("expPrev");
+            if (sc && sc.style.display === "flex") { closeExportPreview(); e.stopPropagation(); }
+          }
+        });
+        window.addEventListener("resize", function () {
+          var sc = document.getElementById("expPrev");
+          if (sc && sc.style.display === "flex") updatePreviewScale();
+        });
         var ib = document.getElementById("indentBtn");
         if (ib) ib.addEventListener("click", function () {
           var t = activeTab();
