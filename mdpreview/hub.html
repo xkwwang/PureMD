@@ -1006,6 +1006,7 @@
         <span class="ab-zoom" id="zoomPct" title="正文字号，点一下恢复 100%（Ctrl+0）">100%</span>
         <button class="ab-btn icon" id="zoomInBtn" title="放大正文字号（Ctrl+滚轮 或 Ctrl+=）">A+</button>
         <button class="ab-btn" id="fitBtn" title="适应窗口：正文字号随窗口大小自动调整">适应窗口</button>
+        <button class="ab-btn" id="indentBtn" title="首行缩进：正文段落首行缩进 2 字符，按文件路径记住（不改动源文件）">缩进</button>
         <span class="ab-sep"></span>
         <input id="topFind" class="ab-find" type="text" placeholder="搜索" spellcheck="false"
                title="在本文中查找：输入即搜，Enter 下一个，Shift+Enter 上一个，Esc 关闭">
@@ -1352,6 +1353,7 @@
   <script>
     window.__pending = window.__pending || [];
     var tabs = [];      // {id, name, el, iframe}
+    var indentPaths = {};  // 各 .md 文件是否开启首行缩进，按路径存于 config.json
     var sidebarOpen = false;   // 左侧文件夹侧栏是否展开
     var curFolder = null;      // 当前根文件夹路径
     var expanded = {};         // 已展开的文件夹路径 -> true
@@ -1583,10 +1585,12 @@
       var iframe = document.createElement("iframe");
       // scrollY：恢复上次关闭本软件时的阅读位置（由 Python 侧从会话配置带入）
       var t = { id: id, name: p.name, path: p.path || "", el: el, iframe: iframe,
-                scrollY: p.scrollY || 0 };
+                scrollY: p.scrollY || 0,
+                indent: !!(p.indent || (p.path && indentPaths[p.path])) };
       try {
         iframe.addEventListener("load", function () {
           applyTheme(iframe);
+          applyIndent(iframe, t.indent);       // 按本文件记忆的首行缩进状态套用
           applyZoomTo(iframe);                  // 新标签也沿用当前正文字号
           ensureZoomWired(iframe);              // 正文里的 Ctrl+滚轮 / Ctrl+数字
           watchScroll(t);                       // 监听滚动，实时记下阅读位置
@@ -1705,6 +1709,7 @@
         }
       }
       refreshTabListIfOpen();
+      updateIndentBtn();
       if (sbMode === "toc") buildOutline(0);   // 切换文档后大纲跟着换
       else if (sbMode === "hl") renderHlList();
       closeHlPop();
@@ -2401,6 +2406,23 @@
       } catch (e) {}
     }
 
+    // 首行缩进：给正文容器加 indent-first，由 wb_overrides.css 的 text-indent 控制
+    function applyIndent(iframe, on) {
+      try {
+        var nodes = iframe.contentDocument.querySelectorAll(".markdown-body");
+        for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle("indent-first", !!on);
+      } catch (e) {}
+    }
+
+    function updateIndentBtn() {
+      try {
+        var b = document.getElementById("indentBtn");
+        if (!b) return;
+        var t = activeTab();
+        b.classList.toggle("on", !!(t && t.indent));
+      } catch (e) {}
+    }
+
     function updateThemeBtn() {
       try {
         var b = document.getElementById("themeBtn");
@@ -2584,6 +2606,15 @@
             HL = cfg.highlights;
             for (var hi = 0; hi < tabs.length; hi++) applyHighlightsFor(tabs[hi]);
             if (sbMode === "hl") renderHlList();
+          }
+          // 恢复各文件的首行缩进记忆：按路径回填到已存在的标签并即时套用
+          if (cfg && cfg.indent_paths && typeof cfg.indent_paths === "object") {
+            indentPaths = cfg.indent_paths || {};
+            for (var ii = 0; ii < tabs.length; ii++) {
+              var it = tabs[ii];
+              if (it.path && indentPaths[it.path]) { it.indent = true; applyIndent(it.iframe, true); }
+            }
+            updateIndentBtn();
           }
           if (cfg && cfg.hl_color && HL_COLORS[cfg.hl_color]) hlColor = cfg.hl_color;
           updateHlChip();
@@ -2801,6 +2832,7 @@
         hit.scrollY = keep;
         fr.onload = function () {
           applyTheme(fr);
+          applyIndent(fr, hit.indent);
           restoreScroll(fr, keep);
           if (sbMode === "toc" && hit.id === activeId) buildOutline(0);
         };
@@ -2881,6 +2913,19 @@
         if (ep) ep.addEventListener("click", function () { toggleExportMenu(false); exportPdf(); });
         var ew = document.getElementById("expWord");
         if (ew) ew.addEventListener("click", function () { toggleExportMenu(false); exportDocx(); });
+        var ib = document.getElementById("indentBtn");
+        if (ib) ib.addEventListener("click", function () {
+          var t = activeTab();
+          if (!t) return;
+          t.indent = !t.indent;
+          applyIndent(t.iframe, t.indent);
+          if (t.path) {
+            if (t.indent) indentPaths[t.path] = true;
+            else delete indentPaths[t.path];
+            saveCfg({ indent_paths: indentPaths });
+          }
+          ib.classList.toggle("on", t.indent);
+        });
       } catch (e) {}
     }
     wireToolbar();
