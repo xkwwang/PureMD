@@ -188,6 +188,25 @@
   word-wrap: break-word;
 }
 
+/* 双页浏览：正文分两栏，像书一样并排（由 PureMD 状态栏「双页」按钮切换 .two-page） */
+.markdown-body.two-page {
+  column-count: 2;
+  column-gap: 48px;
+  column-rule: 1px solid rgba(140,140,140,0.28);
+}
+.markdown-body.two-page > h1,
+.markdown-body.two-page > h2,
+.markdown-body.two-page > h3,
+.markdown-body.two-page > h4,
+.markdown-body.two-page > h5,
+.markdown-body.two-page > h6,
+.markdown-body.two-page > pre,
+.markdown-body.two-page > blockquote,
+.markdown-body.two-page > table,
+.markdown-body.two-page > img {
+  break-inside: avoid-column;
+}
+
 .markdown-body a {
   text-decoration: underline;
   text-underline-offset: .2rem;

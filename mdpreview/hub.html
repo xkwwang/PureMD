@@ -1002,6 +1002,45 @@ body.beige .exp-pane{background:#e6dcc3;}
 .exp-paper img{max-width:100%;}
 .exp-paper a{color:#0969da;}
 .exp-paper hr{border:none;border-top:1px solid #d0d7de;margin:10pt 0;}
+
+/* ============ 底部状态栏：页数 / 字数 / 视图控制 ============ */
+#statusbar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+  height: 30px; padding: 0 10px;
+  background: #f6f8fa; border-top: 1px solid #d0d7de; color: #57606a;
+  font-size: 12px; user-select: none;
+}
+body.dark #statusbar { background: #161b22; border-top-color: #30363d; color: #8b949e; }
+body.beige #statusbar { background: #ece2cc; border-top-color: #d8cba8; color: #6b5c46; }
+#statusbar .sb-left { display: flex; align-items: center; gap: 14px; flex: 1 1 auto; min-width: 0; }
+#statusbar .sb-right { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+#statusbar .sb-info { white-space: nowrap; }
+#statusbar .sb-div { width: 1px; height: 16px; background: #d0d7de; margin: 0 2px; }
+body.dark #statusbar .sb-div { background: #30363d; }
+body.beige #statusbar .sb-div { background: #d8cba8; }
+#statusbar .sb-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 22px; padding: 0 8px; border: 1px solid transparent; border-radius: 5px;
+  background: transparent; color: inherit; cursor: pointer; font-size: 12px; line-height: 1;
+}
+#statusbar .sb-btn:hover { background: #eaeef2; }
+body.dark #statusbar .sb-btn:hover { background: #21262d; }
+body.beige #statusbar .sb-btn:hover { background: #e0d4b6; }
+#statusbar .sb-btn.on { background: #ddf4ff; color: #0969da; border-color: #54aeff; }
+body.dark #statusbar .sb-btn.on { background: #0c2d4d; color: #58a6ff; border-color: #1f6feb; }
+body.beige #statusbar .sb-btn.on { background: #d8e8c8; color: #3a6b1f; border-color: #9bbf6f; }
+#statusbar .sb-btn.icon { width: 22px; padding: 0; font-size: 15px; font-weight: 700; }
+#statusbar .sb-zoom { min-width: 42px; text-align: center; cursor: pointer; padding: 0 4px; border-radius: 4px; }
+#statusbar .sb-zoom:hover { background: #eaeef2; }
+body.dark #statusbar .sb-zoom:hover { background: #21262d; }
+body.beige #statusbar .sb-zoom:hover { background: #e0d4b6; }
+#statusbar .sb-slider { width: 120px; accent-color: #0969da; cursor: pointer; }
+body.dark #statusbar .sb-slider { accent-color: #58a6ff; }
+body.beige #statusbar .sb-slider { accent-color: #8a6d2f; }
+/* 专注模式：隐藏顶部栏（标题/工具/标签/操作条）与侧栏，只留正文与状态栏 */
+body.focus-mode #chrome { display: none; }
+body.focus-mode #sidebar,
+body.focus-mode #sbResizer { display: none !important; }
 </style>
 </head>
 <body>
@@ -1064,10 +1103,6 @@ body.beige .exp-pane{background:#e6dcc3;}
         <span class="ab-sep"></span>
         <button class="ab-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题：亮色 → 暗色 → 米色">主题：亮色</button>
         <span class="ab-sep"></span>
-        <button class="ab-btn icon" id="zoomOutBtn" title="缩小正文字号（Ctrl+滚轮 或 Ctrl+-）">A−</button>
-        <span class="ab-zoom" id="zoomPct" title="正文字号，点一下恢复 100%（Ctrl+0）">100%</span>
-        <button class="ab-btn icon" id="zoomInBtn" title="放大正文字号（Ctrl+滚轮 或 Ctrl+=）">A+</button>
-        <button class="ab-btn" id="fitBtn" title="适应窗口：正文字号随窗口大小自动调整">适应窗口</button>
         <button class="ab-btn" id="indentBtn" title="首行缩进：正文段落首行缩进 2 字符，按文件路径记住（不改动源文件）">缩进</button>
         <span class="ab-sep"></span>
         <input id="topFind" class="ab-find" type="text" placeholder="搜索" spellcheck="false"
@@ -1172,6 +1207,25 @@ body.beige .exp-pane{background:#e6dcc3;}
     </div>
     <div id="sbResizer" title="拖动调整宽度（双击复位）"></div>
     <div id="views"><div id="tabmask"></div><div class="empty">没有打开的文档 &mdash; 双击任意 .md 即可在此打开</div></div>
+  </div>
+
+  <div id="statusbar">
+    <div class="sb-left">
+      <span id="sbPage" class="sb-info" title="当前阅读位置（按窗口高度折算的虚拟页）">第 1 页 / 共 1 页</span>
+      <span id="sbWords" class="sb-info" title="正文全文（含标题）字符数">0 个字</span>
+    </div>
+    <div class="sb-right">
+      <button class="sb-btn" id="sbFocus" title="专注模式：隐藏工具栏与侧栏，只留正文（Esc 退出）">专注</button>
+      <span class="sb-div"></span>
+      <button class="sb-btn" id="sbSingle" title="单页浏览（默认，正文单栏）">单页</button>
+      <button class="sb-btn" id="sbTwo" title="双页浏览：正文分两栏，像书一样并排">双页</button>
+      <span class="sb-div"></span>
+      <button class="sb-btn icon" id="zoomOutBtn" title="缩小正文字号（Ctrl+滚轮 或 Ctrl+-）">&#8722;</button>
+      <input type="range" id="sbZoomSlider" class="sb-slider" min="60" max="300" step="10" value="100" title="正文字号缩放">
+      <span class="sb-zoom" id="zoomPct" title="点一下恢复 100%（Ctrl+0）">100%</span>
+      <button class="sb-btn icon" id="zoomInBtn" title="放大正文字号（Ctrl+滚轮 或 Ctrl+=）">+</button>
+      <button class="sb-btn" id="fitBtn" title="适应窗口：正文字号随窗口大小自动调整">适应窗口</button>
+    </div>
   </div>
 
   <script>
@@ -1718,9 +1772,11 @@ body.beige .exp-pane{background:#e6dcc3;}
           watchScroll(t);                       // 监听滚动，实时记下阅读位置
           hlAttachTo(t);                        // 装选区/点击交互，并恢复本文的高亮
           applyHighlightsFor(t);
+          applyViewMode(iframe);                // 套用当前单/双页视图
           if (t.scrollY) restoreScroll(iframe, t.scrollY);
           if (sbMode === "toc" && t.id === activeId) buildOutline(0);
           else if (sbMode === "hl" && t.id === activeId) renderHlList();
+          if (t.id === activeId) setTimeout(refreshStatusbar, 80);
         });
       } catch (e) {}
       iframe.srcdoc = p.html;
@@ -1807,6 +1863,7 @@ body.beige .exp-pane{background:#e6dcc3;}
           t.scrollY = cur;
           markTocActive(t);              // 同步大纲高亮
           scheduleSave();
+          if (t.id === activeId) updatePageInfo();   // 实时刷新底部「页数」
         }, { passive: true });
       } catch (e) {}
     }
@@ -1838,6 +1895,8 @@ body.beige .exp-pane{background:#e6dcc3;}
       saveSession();
       onTabActivated();
       var _at = activeTab();
+      if (_at) { applyViewMode(_at.iframe); }
+      setTimeout(refreshStatusbar, 80);          // 切标签后刷新底部页数 / 字数
       if (_at) scheduleTreeSync(_at);           // 切标签时文件树跟着定位到该文件
       if (typeof updateEditUI === "function") updateEditUI();
     }
@@ -2582,6 +2641,87 @@ body.beige .exp-pane{background:#e6dcc3;}
       } catch (e) {}
     }
 
+    // ================= 底部状态栏：页数 / 字数 / 视图模式 / 专注 =================
+    var viewMode = "single";   // "single" | "two"
+    var focusOn = false;
+
+    // 给某个 iframe 的正文容器套用当前视图模式（双页 = 两栏排版）
+    function applyViewMode(fr) {
+      try {
+        var d = fr && fr.contentDocument;
+        if (!d) return;
+        var nodes = d.querySelectorAll(".markdown-body");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].classList.toggle("two-page", viewMode === "two");
+        }
+      } catch (e) {}
+    }
+    function applyViewModeAll() {
+      for (var i = 0; i < tabs.length; i++) applyViewMode(tabs[i].iframe);
+      var bs = document.getElementById("sbSingle");
+      var bt = document.getElementById("sbTwo");
+      if (bs) bs.classList.toggle("on", viewMode === "single");
+      if (bt) bt.classList.toggle("on", viewMode === "two");
+    }
+    function setViewMode(m) {
+      viewMode = (m === "two") ? "two" : "single";
+      applyViewModeAll();
+      saveCfg({ view_mode: viewMode });
+      setTimeout(updatePageInfo, 60);   // 双页切换后正文高度变了，重算页数
+    }
+
+    function applyFocus(on) {
+      focusOn = !!on;
+      document.body.classList.toggle("focus-mode", focusOn);
+      var bf = document.getElementById("sbFocus");
+      if (bf) bf.classList.toggle("on", focusOn);
+    }
+    function toggleFocus() {
+      applyFocus(!focusOn);
+      saveCfg({ focus_mode: focusOn });
+      setTimeout(updatePageInfo, 60);   // 顶栏收起后可视高度变了
+    }
+
+    // 页数：按当前窗口可视高度把连续滚动折成虚拟页
+    function updatePageInfo() {
+      var el = document.getElementById("sbPage");
+      if (!el) return;
+      var t = activeTab();
+      if (!t || !t.iframe) { el.textContent = "第 1 页 / 共 1 页"; return; }
+      try {
+        var w = t.iframe.contentWindow, d = t.iframe.contentDocument;
+        if (!w || !d || !d.documentElement) { el.textContent = "第 1 页 / 共 1 页"; return; }
+        var vh = w.innerHeight || d.documentElement.clientHeight || 1;
+        var sh = d.documentElement.scrollHeight || 1;
+        var top = (typeof w.pageYOffset === "number") ? w.pageYOffset
+                : (d.documentElement.scrollTop || 0);
+        var total = Math.max(1, Math.ceil(sh / vh));
+        var cur = Math.min(total, Math.floor(top / vh) + 1);
+        el.textContent = "第 " + cur + " 页 / 共 " + total + " 页";
+      } catch (e) { el.textContent = "第 1 页 / 共 1 页"; }
+    }
+
+    // 字数：正文全文（含标题）去空白后的字符数
+    function updateWordCount() {
+      var el = document.getElementById("sbWords");
+      if (!el) return;
+      var t = activeTab();
+      if (!t || !t.iframe) { el.textContent = "0 个字"; return; }
+      try {
+        var d = t.iframe.contentDocument;
+        var mb = d && d.querySelector(".markdown-body");
+        var txt = mb ? (mb.innerText || mb.textContent || "") : (d ? (d.body.innerText || "") : "");
+        var n = (txt || "").replace(/\s/g, "").length;
+        el.textContent = n + " 个字";
+      } catch (e) { el.textContent = "0 个字"; }
+    }
+
+    // 正文就绪后统一刷新状态栏（页数 / 字数 / 视图模式）
+    function refreshStatusbar() {
+      updatePageInfo();
+      updateWordCount();
+    }
+
     function updateThemeBtn() {
       try {
         var b = document.getElementById("themeBtn");
@@ -2640,6 +2780,7 @@ body.beige .exp-pane{background:#e6dcc3;}
           stepScale(ev.deltaY < 0 ? 1 : -1);
         }, { passive: false });
         d.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && focusOn) { ev.preventDefault(); applyFocus(false); return; }
           if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
           var k = ev.key;
           if (k === "=" || k === "+") { ev.preventDefault(); stepScale(1); }
@@ -2660,6 +2801,14 @@ body.beige .exp-pane{background:#e6dcc3;}
       if (p) p.textContent = zoomPctText();
       var fb = document.getElementById("fitBtn");
       if (fb) fb.classList.toggle("on", !!fitWindow);
+      var sl = document.getElementById("sbZoomSlider");
+      if (sl && document.activeElement !== sl) {
+        var v = Math.round(fontScale * 100);
+        if (v < +sl.min) v = +sl.min; if (v > +sl.max) v = +sl.max;
+        sl.value = String(v);
+      }
+      // 字号变化会改变正文高度 → 页数跟着变
+      if (typeof updatePageInfo === "function") setTimeout(updatePageInfo, 60);
     }
     // 「适应窗口」的目标字号：让正文栏（980 CSS px）正好铺满可见宽度
     function fitScale() {
@@ -2796,10 +2945,15 @@ body.beige .exp-pane{background:#e6dcc3;}
           }
           if (typeof cfg.auto_update_check === "boolean") cfgAutoChk = cfg.auto_update_check;
           setAutoChkLabel();
+          // 恢复上次的视图模式（单页/双页）与专注模式
+          if (cfg && (cfg.view_mode === "two" || cfg.view_mode === "single")) viewMode = cfg.view_mode;
+          applyViewModeAll();
+          if (cfg && typeof cfg.focus_mode === "boolean") applyFocus(cfg.focus_mode);
           // 配置落地后按当前标签重新对齐一次文件树：无论标签是抢在配置前到达
           // （启动竞态）还是正常到达，都保证"自动定位"最终生效
           var at0 = activeTab();
           if (at0 && at0.path) scheduleTreeSync(at0);
+          setTimeout(refreshStatusbar, 120);
         }).catch(function () { cfgPending = false; });
         // 启动 2.5s 后自动检查新版本（异步不阻塞首屏；失败静默；可在帮助菜单关掉）
         setTimeout(function () { checkUpdateFlow(false); }, 2500);
@@ -3100,6 +3254,7 @@ body.beige .exp-pane{background:#e6dcc3;}
         fr.onload = function () {
           applyTheme(fr);
           applyIndent(fr, hit.indent);
+          applyViewMode(fr);
           restoreScroll(fr, keep);
           if (sbMode === "toc" && hit.id === activeId) buildOutline(0);
         };
@@ -5111,6 +5266,19 @@ body.beige .exp-pane{background:#e6dcc3;}
         if (zp) zp.addEventListener("click", function (e) { e.stopPropagation(); setScale(1); });
         var fb = document.getElementById("fitBtn");
         if (fb) fb.addEventListener("click", function (e) { e.stopPropagation(); toggleFit(); });
+        // 底部状态栏：视图模式 / 专注 / 缩放滑块
+        var sbSingle = document.getElementById("sbSingle");
+        if (sbSingle) sbSingle.addEventListener("click", function (e) { e.stopPropagation(); setViewMode("single"); });
+        var sbTwo = document.getElementById("sbTwo");
+        if (sbTwo) sbTwo.addEventListener("click", function (e) { e.stopPropagation(); setViewMode("two"); });
+        var sbFocus = document.getElementById("sbFocus");
+        if (sbFocus) sbFocus.addEventListener("click", function (e) { e.stopPropagation(); toggleFocus(); });
+        var sl = document.getElementById("sbZoomSlider");
+        if (sl) sl.addEventListener("input", function (e) {
+          e.stopPropagation();
+          var v = parseInt(sl.value, 10);
+          if (isFinite(v)) setScale(v / 100, false);
+        });
         // 窗口 / 侧栏宽度变化时，「适应窗口」跟着重算
         var vbox = document.getElementById("views");
         window.addEventListener("resize", function () { if (fitWindow) scheduleFit(); });
@@ -5118,6 +5286,10 @@ body.beige .exp-pane{background:#e6dcc3;}
           try { new ResizeObserver(function () { if (fitWindow) scheduleFit(); }).observe(vbox); } catch (e2) {}
         }
         updateZoomUI();
+        // 专注模式下，Esc 退出（焦点在父窗口 UI 时由这里兜底；焦点在正文里由 ensureZoomWired 内处理）
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && focusOn) { e.preventDefault(); applyFocus(false); }
+        });
         // 侧栏开合可能来自任何入口（图标 / 页签 / × / 选文件夹），用 observer 统一同步按钮状态
         var sb = document.getElementById("sidebar");
         if (sb && window.MutationObserver) {
