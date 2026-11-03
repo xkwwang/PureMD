@@ -1981,7 +1981,14 @@ body.beige .exp-pane{background:#e6dcc3;}
       if (!m || !m.parentNode) { runFind(findQuery, cur); return; }
       var rin = document.getElementById("findReplace");
       var rep = rin ? rin.value : "";
-      m.parentNode.replaceChild(d.createTextNode(rep), m);
+      if (!rep) rep = m.textContent;            // 上/下标模式下没填“替换为”则保留原文字
+      var node = d.createTextNode(rep);
+      if (findScript) {                         // 把替换内容包成 <sup>/<sub>
+        var se = d.createElement(findScript);
+        se.textContent = rep;
+        node = se;
+      }
+      m.parentNode.replaceChild(node, m);
       try { d.normalize(); } catch (e0) {}
       markDirty(t);
       runFind(findQuery, cur);   // 原地重查：原位置空出来后，同一序号即“下一个”匹配
@@ -1999,7 +2006,15 @@ body.beige .exp-pane{background:#e6dcc3;}
       var ms = findMarks.slice(), n = ms.length;
       for (var i = 0; i < n; i++) {
         var m = ms[i];
-        if (m.parentNode) m.parentNode.replaceChild(d.createTextNode(rep), m);
+        if (!m.parentNode) continue;
+        var text = rep || m.textContent;        // 上/下标模式下没填“替换为”则保留原文字
+        var node = d.createTextNode(text);
+        if (findScript) {                       // 把替换内容包成 <sup>/<sub>
+          var se = d.createElement(findScript);
+          se.textContent = text;
+          node = se;
+        }
+        m.parentNode.replaceChild(node, m);
       }
       try { d.normalize(); } catch (e0) {}
       markDirty(t);
@@ -2024,7 +2039,9 @@ body.beige .exp-pane{background:#e6dcc3;}
           '<button id="findClose" class="find-btn" title="关闭 (Esc)">&#10005;</button>' +
         '</div>' +
         '<div class="find-row find-rrow" id="findRrow">' +
-          '<input id="findReplace" class="find-input" type="text" placeholder="替换为…" spellcheck="false">' +
+          '<input id="findReplace" class="find-input" type="text" placeholder="替换为…（留空=原词加格式）" spellcheck="false">' +
+          '<button id="findSub" class="find-btn" title="把匹配内容转为下标 X₂">X₂</button>' +
+          '<button id="findSup" class="find-btn" title="把匹配内容转为上标 X²">X²</button>' +
           '<button id="findReplOne" class="find-btn find-wide" title="替换当前这一处（Enter）">替换</button>' +
           '<button id="findReplAll" class="find-btn find-wide" title="替换全部匹配">全部替换</button>' +
         '</div>';
@@ -2073,6 +2090,23 @@ body.beige .exp-pane{background:#e6dcc3;}
         }
         e.stopPropagation();
       });
+      // ---- 上标 / 下标：与「替换为」配合，把匹配内容包成 <sup>/<sub>（互斥，可取消）----
+      var fsup = document.getElementById("findSup");
+      var fsub = document.getElementById("findSub");
+      function setScript(mode) {
+        var btn = (mode === "sup") ? fsup : fsub;
+        var other = (mode === "sup") ? fsub : fsup;
+        if (btn.classList.contains("on")) {     // 再点一次 = 取消
+          btn.classList.remove("on");
+          findScript = null;
+        } else {
+          btn.classList.add("on");
+          other.classList.remove("on");
+          findScript = mode;
+        }
+      }
+      fsup.addEventListener("click", function () { setScript("sup"); });
+      fsub.addEventListener("click", function () { setScript("sub"); });
       document.getElementById("findReplOne").addEventListener("click", function () { replaceOne(); rin.focus(); });
       document.getElementById("findReplAll").addEventListener("click", function () { replaceAll(); rin.focus(); });
     }
@@ -2100,7 +2134,10 @@ body.beige .exp-pane{background:#e6dcc3;}
       if (bar) bar.style.display = "none";
       var t = activeTab();
       if (t) { var d = editDocOf(t); if (d) findClear(d); }
-      findMarks = []; findIdx = -1; findQuery = "";
+      findMarks = []; findIdx = -1; findQuery = ""; findScript = null;
+      var fsup = document.getElementById("findSup"), fsub = document.getElementById("findSub");
+      if (fsup) fsup.classList.remove("on");
+      if (fsub) fsub.classList.remove("on");
       var inp = document.getElementById("findInput"); if (inp) inp.value = "";
       updateFindCount();
     }
