@@ -18,10 +18,13 @@
   /* 外层固定条：左右滚动按钮 + 主题按钮固定，不随标签一起滚动 */
   #tabsbar {
     display: flex; align-items: center; gap: 4px;
-    padding: 3px 6px; background: transparent;
+    /* 标签栏整块底色比操作条深一档，形成「标签区 / 工具区」的层次 */
+    padding: 3px 6px; background: #e6ebf1;
     border-bottom: 0; flex: 0 0 auto;
     min-width: 0;
   }
+  body.dark #tabsbar { background: #0d1117; }
+  body.beige #tabsbar { background: #e2d7bd; }
   /* 内层标签区：可横向滚动 */
   #tabs {
     display: flex; align-items: stretch; gap: 2px;
@@ -40,7 +43,7 @@
     transition: box-shadow .12s ease;
   }
   .tab:hover {
-    background: #eaeef2;
+    background: #f0f3f6;   /* 标签栏底色加深后，悬停用更亮的表面色才看得出反馈 */
     border-color: #c8d0d8;
     box-shadow: 0 2px 6px rgba(31, 35, 40, 0.14), inset 0 0 0 1px rgba(255,255,255,0.6);
     z-index: 1;
@@ -59,7 +62,8 @@
     z-index: 2;
   }
   body.dark .tab.active {
-    background: #0d1117;
+    /* 标签栏底色已加深到 #0d1117，激活标签改为更亮的表面色才不会“消失” */
+    background: #21262d;
     border-color: #30363d;
     border-bottom-color: #c9d1d9;
     box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5);
@@ -193,7 +197,8 @@
     position: relative;
     display: flex; align-items: center;
     gap: 6px; padding: 4px 8px 5px;
-    border-top: 1px solid #e6eaef;
+    border-top: 1px solid #dfe5ec;
+    background: #f6f8fa;   /* 比标签栏浅，配合上边框形成明显分层 */
     flex: 0 0 auto;
     overflow-x: auto; overflow-y: hidden;
     scrollbar-width: none;
@@ -201,8 +206,8 @@
     font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
   }
   #actbar::-webkit-scrollbar { height: 0; }
-  body.dark #actbar { border-top-color: #21262d; }
-  body.beige #actbar { border-top-color: #ded1b2; }
+  body.dark #actbar { background: #161b22; border-top-color: #21262d; }
+  body.beige #actbar { background: #ede3cc; border-top-color: #ded1b2; }
   #actbar .ab-left { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
   #actbar .ab-right { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; margin-left: auto; }
   /* 侧栏的三个页签：跟开关图标同一行，侧栏收起时整组隐藏 */
@@ -267,6 +272,27 @@
   #actbar .ab-btn.primary:hover { background: #1a7f37; border-color: #1a7f37; }
   #actbar .ab-btn:disabled { cursor: default; opacity: .5; box-shadow: none; }
   #actbar .ab-btn:disabled:hover { background: transparent; border-color: transparent; }
+  /* 编辑态才出现的格式条：紧跟在「保存」右边 */
+  #actbar .fmt-bar { display: none; align-items: center; gap: 3px; }
+  #actbar .fmt-bar[style*="inline-flex"] { display: inline-flex; }
+  #actbar .fmt-btn {
+    min-width: 26px; height: 26px; padding: 0 6px; border: 1px solid transparent;
+    background: transparent; border-radius: 5px; color: inherit; cursor: pointer;
+    font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  }
+  #actbar .fmt-btn:hover { background: #eaeef2; }
+  #actbar .fmt-btn.on { background: #eaf3fd; border-color: #b6d7fb; color: #0969da; }
+  #actbar .fmt-sep { width: 1px; height: 15px; background: #d8dee4; margin: 0 2px; }
+  #actbar .fmt-color-a { font-weight: 700; border-bottom: 2px solid #e5484d; padding-bottom: 1px; }
+  /* 上标/下标用 SVG 图标：小「2」分别位于右上 / 右下，形状明确不同，不依赖字体 */
+  #actbar .fmt-btn.fmt-script { padding: 0 5px; }
+  body.dark #actbar .fmt-btn:hover { background: #21262d; }
+  body.dark #actbar .fmt-btn.on { background: #12283f; border-color: #1f4b7a; color: #79c0ff; }
+  body.dark #actbar .fmt-sep { background: #30363d; }
+  body.dark #actbar .fmt-color-a { border-bottom-color: #ff7b72; }
+  body.beige #actbar .fmt-btn:hover { background: #e6dcc3; }
+  body.beige #actbar .fmt-btn.on { background: #e2d3a8; border-color: #c9b583; color: #7a5a1e; }
+  body.beige #actbar .fmt-sep { background: #d8cba8; }
   /* 侧栏开关紧跟在最左边，和「文件/大纲/高亮」同一行 */
   #actbar #sbToggleBtn { flex: 0 0 auto; }
   #actbar .ab-sep { width: 1px; height: 15px; background: #d8dee4; margin: 0 2px; }
@@ -359,6 +385,61 @@
   body.beige .findbar .find-btn.on { border-color: #a07d1c; background: #ecd9a0; }
   #hlPick .hl-row { display: flex; gap: 7px; }
   #hlPick .hl-sw { width: 18px; height: 18px; }
+  #hlPick .hl-off {
+    display: block; width: 100%; margin-top: 7px; padding: 5px 4px 1px;
+    border: 0; border-top: 1px solid #e6eaef; border-radius: 4px;
+    background: transparent; color: inherit; cursor: pointer;
+    font-size: 11.5px; text-align: left; white-space: nowrap; font-family: inherit;
+  }
+  #hlPick .hl-off:hover { background: #f0f3f6; color: #cf222e; }
+  body.dark #hlPick .hl-off { border-top-color: #30363d; }
+  body.dark #hlPick .hl-off:hover { background: #21262d; color: #ff7b72; }
+  body.beige #hlPick .hl-off { border-top-color: #d8cba8; }
+  body.beige #hlPick .hl-off:hover { background: #e0d4b6; color: #a40e26; }
+  /* ---- 字体颜色：Excel 风格预设色板 ---- */
+  #fcPick {
+    position: fixed; z-index: 950; display: none;
+    background: #fff; border: 1px solid #d0d7de; border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(31, 35, 40, .18); padding: 7px 10px 6px;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  body.dark #fcPick { background: #161b22; border-color: #30363d; box-shadow: 0 6px 20px rgba(0, 0, 0, .6); }
+  body.beige #fcPick { background: #f4ecd8; border-color: #d8cba8; }
+  #fcPick .fc-auto {
+    display: flex; align-items: center; gap: 6px; width: 100%;
+    border: 0; background: transparent; color: inherit; cursor: pointer;
+    font-size: 12px; padding: 3px 2px; border-radius: 4px; text-align: left;
+    font-family: inherit;
+  }
+  #fcPick .fc-auto:hover { background: #f0f3f6; }
+  body.dark #fcPick .fc-auto:hover { background: #21262d; }
+  body.beige #fcPick .fc-auto:hover { background: #e6dcc3; }
+  #fcPick .fc-auto-sw {
+    width: 14px; height: 14px; border-radius: 3px; background: #1f2328;
+    box-shadow: inset 0 0 0 1px rgba(31, 35, 40, .25);
+  }
+  body.dark #fcPick .fc-auto-sw { background: #c9d1d9; }
+  #fcPick .fc-title { font-size: 11.5px; color: #6e7781; margin: 7px 0 4px; }
+  body.dark #fcPick .fc-title { color: #8b949e; }
+  body.beige #fcPick .fc-title { color: #6b5c46; }
+  #fcPick .fc-grid { display: grid; grid-template-columns: repeat(10, 17px); gap: 2px; }
+  #fcPick .fc-sw {
+    width: 17px; height: 17px; border-radius: 2px; border: 0; padding: 0; cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(31, 35, 40, .18);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  #fcPick .fc-sw:hover { transform: scale(1.18); box-shadow: 0 0 0 1px #0969da; position: relative; z-index: 1; }
+  #fcPick .fc-more {
+    display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 7px;
+    border: 0; border-top: 1px solid #e6eaef; background: transparent; color: inherit;
+    cursor: pointer; font-size: 12px; padding: 6px 2px 1px; text-align: left;
+    font-family: inherit;
+  }
+  body.dark #fcPick .fc-more { border-top-color: #30363d; }
+  body.beige #fcPick .fc-more { border-top-color: #d8cba8; }
+  #fcPick .fc-more:hover { color: #0969da; }
+  body.dark #fcPick .fc-more:hover { color: #79c0ff; }
+  body.beige #fcPick .fc-more:hover { color: #7a5a1e; }
   /* 顶部 chrome：第一行 = 自绘标题栏（PureMD 文字 + 工具栏 + 窗口控制），第二行 = 标签栏 */
   #chrome {
     position: relative;
@@ -368,12 +449,16 @@
   }
   body.dark #chrome { background: #161b22; border-bottom-color: #30363d; }
   body.beige #chrome { background: #ede3cc; border-bottom-color: #d8cba8; }
-  /* 第一行：标题栏（可拖动区 + 工具按钮 + 窗口最小化/最大化/关闭） */
+  /* 第一行：标题栏（可拖动区 + 工具按钮 + 窗口最小化/最大化/关闭）
+     与 #tabsbar 使用同一底色，两行连成一整块顶部区域；#actbar 保持浅色作分隔 */
   #titlebar {
     display: flex; align-items: center; gap: 4px;
     padding: 4px 6px; flex: 0 0 auto;
+    background: #e6ebf1;
     -webkit-user-select: none; user-select: none;
   }
+  body.dark #titlebar { background: #0d1117; }
+  body.beige #titlebar { background: #e2d7bd; }
   .drag-area {
     flex: 0 0 auto; min-width: 0; height: 26px;
     display: flex; align-items: center; padding: 0 2px;
@@ -428,10 +513,11 @@
   }
   #topbar button.toolbtn {
     border: 1px solid transparent; border-bottom: 2px solid transparent;
-    background: #f6f8fa; color: #24292f;
+    /* 透明底：跟随加深后的标题栏，不出现浅色块；hover/激活时才亮起 */
+    background: transparent; color: #24292f;
     border-radius: 6px; padding: 6px 10px 2px; cursor: pointer; font-size: 12px;
     position: relative;
-    transition: box-shadow .12s ease;
+    transition: box-shadow .12s ease, background .12s ease;
   }
   #topbar button.toolbtn:hover {
     background: #fff;
@@ -445,7 +531,7 @@
     box-shadow: 0 -3px 8px rgba(31,35,40,0.12), 0 6px 16px rgba(31,35,40,0.28), 0 2px 6px rgba(31,35,40,0.20);
     z-index: 2;
   }
-  body.dark #topbar button.toolbtn { background: #161b22; color: #c9d1d9; border-color: transparent; }
+  body.dark #topbar button.toolbtn { background: transparent; color: #c9d1d9; border-color: transparent; }
   body.dark #topbar button.toolbtn:hover {
     background: #21262d;
     border-color: #30363d; border-bottom-color: #30363d;
@@ -456,7 +542,7 @@
     border-bottom-color: #c9d1d9;
     box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5);
   }
-  body.beige #topbar button.toolbtn { background: #ede3cc; color: #4a3b28; border-color: transparent; }
+  body.beige #topbar button.toolbtn { background: transparent; color: #4a3b28; border-color: transparent; }
   body.beige #topbar button.toolbtn:hover {
     background: #e6dcc3;
     border-color: #d8cba8; border-bottom-color: #d8cba8;
@@ -496,7 +582,7 @@
   body.beige #status { color: #6b5c46; }
   /* 米色（经典纸感 Sepia）：底 #f4ecd8 + 暖棕字 #4a3b28，对比度 9.16:1，落在 7–12:1 阅读舒适区 */
   body.beige { background: #f4ecd8; color: #4a3b28; }
-  /* tabsbar background now comes from #chrome */
+  /* 米色主题下标签与导航按钮的悬停 / 激活配色 */
   body.beige .tab:hover {
     background: #e0d5b8;
     border-color: #cbbfa0;
@@ -535,6 +621,8 @@
   @media (prefers-color-scheme: dark) {
     body:not(.light):not(.beige) { background: #0d1117; color: #c9d1d9; }
     body:not(.light):not(.beige) #chrome { background: #161b22; border-bottom-color: #30363d; }
+    body:not(.light):not(.beige) #titlebar { background: #0d1117; }
+    body:not(.light):not(.beige) #tabsbar { background: #0d1117; }
     body:not(.light):not(.beige) .tab:hover {
       background: #30363d;
       border-color: #3b424b;
@@ -542,7 +630,7 @@
       z-index: 1;
     }
     body:not(.light):not(.beige) .tab.active {
-      background: #0d1117;
+      background: #21262d;
       border-color: #30363d;
       border-bottom-color: #c9d1d9;
       box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5);
@@ -559,10 +647,10 @@
     body:not(.light):not(.beige) button.theme { background: #161b22; color: #c9d1d9; border-color: transparent; }
     body:not(.light):not(.beige) button.theme:hover { background: #21262d; border-color: #30363d; border-bottom-color: #30363d; box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.04); }
     body:not(.light):not(.beige) button.theme:active, body:not(.light):not(.beige) button.theme.on { background: #21262d; border-bottom-color: #c9d1d9; box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5); }
-    body:not(.light):not(.beige) #topbar button.toolbtn { background: #161b22; color: #c9d1d9; border-color: transparent; }
+    body:not(.light):not(.beige) #topbar button.toolbtn { background: transparent; color: #c9d1d9; border-color: transparent; }
     body:not(.light):not(.beige) #topbar button.toolbtn:hover { background: #21262d; border-color: #30363d; border-bottom-color: #30363d; box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.04); }
     body:not(.light):not(.beige) #topbar button.toolbtn:active, body:not(.light):not(.beige) #topbar button.toolbtn.on { background: #21262d; border-bottom-color: #c9d1d9; box-shadow: 0 0 0 1px rgba(255,255,255,0.16), 0 4px 12px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.5); }
-    body:not(.light):not(.beige) #actbar { border-top-color: #21262d; }
+    body:not(.light):not(.beige) #actbar { background: #161b22; border-top-color: #21262d; }
     body:not(.light):not(.beige) #actbar .ab-btn { color: #c9d1d9; }
     body:not(.light):not(.beige) #actbar .ab-btn:hover { background: #21262d; border-color: #30363d; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
     body:not(.light):not(.beige) #actbar .ab-btn.on { background: #12283f; border-color: #1f4b7a; color: #79c0ff; }
@@ -868,9 +956,13 @@
   .hl-sw.o { background: #f19837; }
   .hl-sw.n { background: #aaaaaa; }
   .hl-sw:hover { transform: scale(1.15); }
-  .hl-sw.active { box-shadow: 0 0 0 2px #0969da, 0 0 0 3px #fff; transform: scale(1.12); }
-  body.dark .hl-sw.active { box-shadow: 0 0 0 2px #58a6ff, 0 0 0 3px #161b22; }
-  body.beige .hl-sw.active { box-shadow: 0 0 0 2px #8a6b1f, 0 0 0 3px #f4ecd8; }
+  /* 当前选中的颜色：白隔断 + 实心蓝边 + 一圈浅蓝底色，远看也能看出选了哪个 */
+  .hl-sw.active {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #0969da, 0 0 0 6.5px rgba(9, 105, 218, .20);
+    transform: none;
+  }
+  body.dark .hl-sw.active { box-shadow: 0 0 0 2px #161b22, 0 0 0 3.5px #58a6ff, 0 0 0 6.5px rgba(88, 166, 255, .24); }
+  body.beige .hl-sw.active { box-shadow: 0 0 0 2px #f4ecd8, 0 0 0 3.5px #8a6b1f, 0 0 0 6.5px rgba(138, 107, 31, .22); }
   #hlPop .hl-note {
     width: 100%; box-sizing: border-box; margin-top: 9px; height: 54px; resize: vertical;
     font: 12px/1.55 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
@@ -987,12 +1079,12 @@ body.beige .exp-pane{background:#e6dcc3;}
 .exp-paper h1,.exp-paper h2,.exp-paper h3,.exp-paper h4,.exp-paper h5,.exp-paper h6{font-family:"黑体","Times New Roman",sans-serif;color:#000;margin:14pt 0 6pt;line-height:1.4;}
 .exp-paper h1{font-size:1.7em;} .exp-paper h2{font-size:1.5em;} .exp-paper h3{font-size:1.3em;}
 .exp-paper h4{font-size:1.15em;} .exp-paper h5{font-size:1em;} .exp-paper h6{font-size:1em;}
-.exp-paper p{margin:0 0 6pt;}
+.exp-paper p{margin:0 0 6pt;text-align:justify;}
 .exp-paper.indent .ep-content>p{text-indent:2em;}   /* 仅正文顶层段落，列表/表格内不缩进 */
 .exp-paper ul,.exp-paper ol{margin:6pt 0;padding-left:22pt;}
-.exp-paper li{margin:2pt 0;}
+.exp-paper li{margin:2pt 0;text-align:justify;}
 .exp-paper li>p{text-indent:0;}
-.exp-paper blockquote{margin:8pt 0;padding:4pt 0 4pt 10pt;border-left:3px solid #d0d7de;color:#57606a;}
+.exp-paper blockquote{margin:8pt 0;padding:4pt 0 4pt 10pt;border-left:3px solid #d0d7de;color:#57606a;text-align:justify;}
 .exp-paper pre{background:#f6f8fa;border:1px solid #e1e4e8;padding:6pt 8pt;font-family:Consolas,monospace;font-size:9pt;white-space:pre-wrap;border-radius:4px;margin:8pt 0;}
 .exp-paper code{font-family:Consolas,monospace;background:#f0f1f3;padding:1px 3px;font-size:.9em;}
 .exp-paper pre code{background:transparent;padding:0;}
@@ -1015,6 +1107,16 @@ body.beige #statusbar { background: #ece2cc; border-top-color: #d8cba8; color: #
 #statusbar .sb-left { display: flex; align-items: center; gap: 14px; flex: 1 1 auto; min-width: 0; }
 #statusbar .sb-right { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 #statusbar .sb-info { white-space: nowrap; }
+/* 字数统计可点击：在「字符数 / 汉字数」两种口径间切换 */
+#statusbar #sbWords { cursor: pointer; padding: 0 4px; border-radius: 4px; }
+#statusbar #sbWords:hover { background: #eaeef2; }
+body.dark #statusbar #sbWords:hover { background: #21262d; }
+body.beige #statusbar #sbWords:hover { background: #e0d4b6; }
+/* 选中字数：无选区时淡显，有选区时高亮 */
+#statusbar #sbSel { padding: 0 4px; border-radius: 4px; opacity: .55; transition: opacity .12s ease, background .12s ease; }
+#statusbar #sbSel.has-sel { opacity: 1; background: #ddebfb; color: #0969da; font-weight: 600; }
+body.dark #statusbar #sbSel.has-sel { background: #12283f; color: #79c0ff; }
+body.beige #statusbar #sbSel.has-sel { background: #e2d3a8; color: #7a5a1e; }
 #statusbar .sb-div { width: 1px; height: 16px; background: #d0d7de; margin: 0 2px; }
 body.dark #statusbar .sb-div { background: #30363d; }
 body.beige #statusbar .sb-div { background: #d8cba8; }
@@ -1091,16 +1193,37 @@ body.focus-mode #sbResizer { display: none !important; }
           <button class="ab-tab" id="sbTabToc" title="按标题跳转到正文">大纲</button>
           <button class="ab-tab" id="sbTabHl" title="本文的高亮与备注，点一下跳过去">高亮</button>
         </span>
+        <span class="ab-sep"></span>
+        <!-- 高亮是常驻工具：非编辑态（只读）也能进入高亮模式做本机标注 -->
+        <button class="fmt-btn" id="hlChipBtn" title="点一下进入高亮模式，再点一下退出；点右侧 ▾ 选颜色。点高亮文字可选中整段，按 Delete 删除标记"><span class="hl-chip" id="hlChip"></span><span class="hl-caret">▾</span></button>
+        <span class="ab-sep"></span>
+        <!-- 编辑相关功能整组放在最左侧（侧栏页签之后），不再挤在窗口右端 -->
+        <button class="ab-btn" id="undoBtn" title="撤回修改（Ctrl+Z）：退回上一步编辑，可连续按多次">↶ 撤回</button>
+        <button class="ab-btn" id="editBtn" title="进入编辑模式：可以直接改正文，改完点「保存」才写回源文件">✎ 编辑</button>
+        <button class="ab-btn primary" id="saveBtn" title="保存到源文件（Ctrl+S），保存前自动备份 .bak">保存</button>
+        <div class="fmt-bar" id="fmtBar" style="display:none">
+          <button class="fmt-btn" id="fmtBold" title="加粗（Ctrl+B）"><b>B</b></button>
+          <button class="fmt-btn" id="fmtItalic" title="斜体（Ctrl+I）"><i>I</i></button>
+          <button class="fmt-btn" id="fmtUnder" title="下划线（Ctrl+U）"><u>U</u></button>
+          <button class="fmt-btn" id="fmtStrike" title="删除线"><s>S</s></button>
+          <button class="fmt-btn fmt-script" id="fmtSup" title="上标（x²）：把选中的字抬高变小">
+            <svg viewBox="0 0 18 17" width="17" height="16" aria-hidden="true">
+              <text x="1" y="13.5" font-size="11.5" fill="currentColor">x</text>
+              <text x="9.5" y="7" font-size="7.5" fill="currentColor">2</text>
+            </svg>
+          </button>
+          <button class="fmt-btn fmt-script" id="fmtSub" title="下标（x₂）：把选中的字压低变小">
+            <svg viewBox="0 0 18 17" width="17" height="16" aria-hidden="true">
+              <text x="1" y="12" font-size="11.5" fill="currentColor">x</text>
+              <text x="9.5" y="16.5" font-size="7.5" fill="currentColor">2</text>
+            </svg>
+          </button>
+          <span class="fmt-sep"></span>
+          <button class="fmt-btn" id="fmtColor" title="字体颜色：选中文字改颜色"><span class="fmt-color-a">A</span></button>
+          <input type="color" id="fmtColorInput" style="display:none">
+        </div>
       </div>
       <div class="ab-right">
-        <button class="ab-btn" id="editBtn" title="进入编辑模式：可以直接改正文，改完点「保存」才写回源文件">✎ 编辑</button>
-        <button class="ab-btn primary" id="saveBtn" style="display:none" title="保存到源文件（Ctrl+S），保存前自动备份 .bak">保存</button>
-        <span class="ab-sep"></span>
-        <button class="ab-btn" id="hlBtn" title="高亮工具：开启后选中文字立刻标注（再点一次关闭）">高亮</button>
-        <button class="ab-btn" id="hlChipBtn" title="选择高亮颜色">
-          <span class="hl-chip" id="hlChip"></span><span class="hl-caret">▾</span>
-        </button>
-        <span class="ab-sep"></span>
         <button class="ab-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题：亮色 → 暗色 → 米色">主题：亮色</button>
         <span class="ab-sep"></span>
         <button class="ab-btn" id="indentBtn" title="首行缩进：正文段落首行缩进 2 字符，按文件路径记住（不改动源文件）">缩进</button>
@@ -1186,6 +1309,25 @@ body.focus-mode #sbResizer { display: none !important; }
       <button type="button" class="hl-sw o" data-c="o" title="橙色"></button>
       <button type="button" class="hl-sw n" data-c="n" title="灰色"></button>
     </div>
+    <button type="button" class="hl-off" id="hlPickOff" title="移除当前选中的高亮标记（保留文字）">✕ 移除选中标记</button>
+  </div>
+  <!-- 字体颜色：Excel 风格预设色板（自动 / 主题颜色 / 标准色 / 其他颜色） -->
+  <div id="fcPick">
+    <button type="button" class="fc-auto" id="fcAuto"><span class="fc-auto-sw"></span>自动</button>
+    <div class="fc-title">主题颜色</div>
+    <div class="fc-grid" id="fcThemeGrid"></div>
+    <div class="fc-title">标准色</div>
+    <div class="fc-grid" id="fcStdGrid"></div>
+    <button type="button" class="fc-more" id="fcMore">
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+        <path d="M8 1.6a6.4 6.4 0 1 0 0 12.8c.9 0 1.4-.6 1.4-1.3 0-.4-.2-.7-.4-.9-.2-.2-.3-.4-.3-.7 0-.6.5-1 1.1-1h1.1c1.7 0 3-1.3 3-3C13.9 4.3 11.3 1.6 8 1.6z"
+              fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <circle cx="5" cy="6.2" r="1" fill="currentColor"/>
+        <circle cx="8" cy="4.8" r="1" fill="currentColor"/>
+        <circle cx="4.6" cy="9.4" r="1" fill="currentColor"/>
+      </svg>
+      其他颜色…
+    </button>
   </div>
   <div id="helpMenu" class="popmenu">
     <div class="hli" id="helpNewWin" title="再开一个独立的 PureMD 窗口（可拖标签在窗口间移动）">新窗口</div>
@@ -1212,7 +1354,8 @@ body.focus-mode #sbResizer { display: none !important; }
   <div id="statusbar">
     <div class="sb-left">
       <span id="sbPage" class="sb-info" title="当前阅读位置（按窗口高度折算的虚拟页）">第 1 页 / 共 1 页</span>
-      <span id="sbWords" class="sb-info" title="正文全文（含标题）字符数">0 个字</span>
+      <span id="sbWords" class="sb-info" title="当前：字符数（正文全文含标题，去空白后所有字符，含英文/数字/标点）。点一下切换为汉字数">0 字符</span>
+      <span id="sbSel" class="sb-info sb-sel" title="选中正文文字后，这里实时显示选中了多少字（口径与左侧字数统计一致）">选中 0 字</span>
     </div>
     <div class="sb-right">
       <button class="sb-btn" id="sbFocus" title="专注模式：隐藏工具栏与侧栏，只留正文（Esc 退出）">专注</button>
@@ -1280,6 +1423,20 @@ body.focus-mode #sbResizer { display: none !important; }
         var done = function () { setMaxUI(!maxed); };
         if (p && p.then) { p.then(done); } else { done(); }
       });
+      // 双击标题栏空白处 → 切换最大化 / 还原（原生 Windows 习惯）。
+      // 仅当双击落在标题栏拖动区、且不是按钮等可交互元素上才触发。
+      var tbDragArea = document.querySelector("#titlebar");
+      if (tbDragArea) {
+        tbDragArea.addEventListener("dblclick", function (e) {
+          if (e.target && e.target.closest &&
+              e.target.closest("button, input, select, textarea, a, label")) return;
+          if (!ready()) return;
+          var maxed = maxB.getAttribute("data-max") === "1";
+          var p = callApi(maxed ? "window_restore" : "window_maximize");
+          var done = function () { setMaxUI(!maxed); };
+          if (p && p.then) { p.then(done); } else { done(); }
+        });
+      }
     }
 
     /* ---- 标题栏拖动（自建实现，不依赖 pywebview 内置 easy_drag） ---- */
@@ -1290,7 +1447,8 @@ body.focus-mode #sbResizer { display: none !important; }
        window.move(x, y) → winforms 的 SetWindowPos：该链路本身就是坏的（move()
        收绝对坐标而 easy_drag 传的是位移量，且调用参数不匹配），会在后台持续抛错；
        而本项目的 window_drag_start / window_move 语义正确，两条路径绝不能共存。 */
-    var dragging = false, sx = 0, sy = 0;
+    var dragging = false, sx = 0, sy = 0, dragStarted = false;
+    var DRAG_THRESHOLD = 4;   // 像素：超过才算真拖拽，否则按「单击」处理
     function inDragRegion(el) {
       try { return !!(el && el.closest && el.closest(".pm-drag-region")); } catch (e) { return false; }
     }
@@ -1302,12 +1460,23 @@ body.focus-mode #sbResizer { display: none !important; }
       if (t.closest && t.closest("button, input, select, textarea, a, label")) return;
       if (!ready()) return;
       dragging = true;
+      dragStarted = false;
       sx = ev.screenX; sy = ev.screenY;
-      try { window.pywebview.api.window_drag_start(ev.screenX, ev.screenY); } catch (e) {}
+      // 注意：这里【不再】立刻调用 window_drag_start —— 否则最大化窗口只要被
+      // 单击一下就会被还原成小窗（这正是之前「单击顶部自动缩小」的根因）。
+      // 真正拖动（超过阈值）时才在 mousemove 里触发 window_drag_start ，
+      // 它在最大化态下会先还原再跟手，与原生 Windows 一致。
       ev.preventDefault();
     });
     window.addEventListener("mousemove", function (ev) {
       if (!dragging || !ready()) return;
+      if (!dragStarted) {
+        // 还在「单击」区间：未达到拖拽阈值前一律不动作，避免误还原
+        if (Math.abs(ev.screenX - sx) < DRAG_THRESHOLD &&
+            Math.abs(ev.screenY - sy) < DRAG_THRESHOLD) return;
+        dragStarted = true;
+        try { window.pywebview.api.window_drag_start(sx, sy); } catch (e) {}
+      }
       try { window.pywebview.api.window_move(ev.screenX - sx, ev.screenY - sy); } catch (e) {}
     });
     window.addEventListener("mouseup", function () { dragging = false; });
@@ -1776,6 +1945,13 @@ body.focus-mode #sbResizer { display: none !important; }
           if (t.scrollY) restoreScroll(iframe, t.scrollY);
           if (sbMode === "toc" && t.id === activeId) buildOutline(0);
           else if (sbMode === "hl" && t.id === activeId) renderHlList();
+          // 选区变化（鼠标拖选 / 键盘 Shift+方向键 / 点高亮整段）实时更新左下角选中字数
+          try {
+            var _sd = iframe.contentDocument;
+            if (_sd) _sd.addEventListener("selectionchange", function () {
+              if (t.id === activeId) updateSelCount();
+            });
+          } catch (e) {}
           if (t.id === activeId) setTimeout(refreshStatusbar, 80);
         });
       } catch (e) {}
@@ -2701,25 +2877,85 @@ body.focus-mode #sbResizer { display: none !important; }
       } catch (e) { el.textContent = "第 1 页 / 共 1 页"; }
     }
 
-    // 字数：正文全文（含标题）去空白后的字符数
+    // 字数统计：两种口径可切换，默认「字符数」。
+    //   char = 正文全文（含标题）去掉空白后的所有字符（英文/数字/标点都算 1 个）
+    //   han  = 只统计汉字（中日韩统一表意文字，不含英文/数字/标点/空白）
+    var wordCountMode = "char";            // "char" | "han"
+    function wordCountUnit() { return wordCountMode === "han" ? "汉字" : "字符"; }
+
     function updateWordCount() {
       var el = document.getElementById("sbWords");
       if (!el) return;
+      var unit = wordCountUnit();
       var t = activeTab();
-      if (!t || !t.iframe) { el.textContent = "0 个字"; return; }
+      if (!t || !t.iframe) { el.textContent = "0 个" + unit; return; }
       try {
         var d = t.iframe.contentDocument;
         var mb = d && d.querySelector(".markdown-body");
         var txt = mb ? (mb.innerText || mb.textContent || "") : (d ? (d.body.innerText || "") : "");
-        var n = (txt || "").replace(/\s/g, "").length;
-        el.textContent = n + " 个字";
-      } catch (e) { el.textContent = "0 个字"; }
+        txt = (txt || "").replace(/\s/g, "");
+        var n;
+        if (wordCountMode === "han") {
+          var hits = txt.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g);
+          n = hits ? hits.length : 0;
+        } else {
+          n = txt.length;
+        }
+        el.textContent = n + " 个" + unit;
+      } catch (e) { el.textContent = "0 个" + unit; }
+    }
+
+    // 选中字数：统计当前标签 iframe 里的选区，口径与全文统计一致（字符 / 汉字）。
+    // 空白不计入；无选区时显示「选中 0 字」并淡显。
+    function updateSelCount() {
+      var el = document.getElementById("sbSel");
+      if (!el) return;
+      var unit = wordCountUnit();
+      var n = 0;
+      try {
+        var t = activeTab();
+        var d = t && t.iframe ? t.iframe.contentDocument : null;
+        var sel = d && d.getSelection ? d.getSelection() : null;
+        if (sel && !sel.isCollapsed && sel.rangeCount) {
+          var txt = (sel.toString() || "").replace(/\s/g, "");
+          if (wordCountMode === "han") {
+            var hits = txt.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g);
+            n = hits ? hits.length : 0;
+          } else {
+            n = txt.length;
+          }
+        }
+      } catch (e) {}
+      el.textContent = "选中 " + n + " " + unit;
+      el.classList.toggle("has-sel", n > 0);
+    }
+
+    // 更新 #sbWords 的悬停说明，明确当前统计口径与切换方式
+    function updateWordCountTip() {
+      var el = document.getElementById("sbWords");
+      if (!el) return;
+      el.title = wordCountMode === "han"
+        ? "当前：汉字数（只统计汉字，不含英文/数字/标点/空白）。点一下切换为字符数"
+        : "当前：字符数（正文全文含标题，去空白后的所有字符，含英文/数字/标点）。点一下切换为汉字数";
+    }
+
+    // 点状态栏「xx 字符 / xx 汉字」在两种口径间切换，并记住选择
+    function toggleWordCountMode() {
+      wordCountMode = (wordCountMode === "han") ? "char" : "han";
+      saveCfg({ word_count_mode: wordCountMode });
+      updateWordCount();
+      updateSelCount();
+      updateWordCountTip();
+      setStatus(wordCountMode === "han"
+        ? "字数统计：汉字数（点一下切回字符数）"
+        : "字数统计：字符数（点一下切换为汉字数）");
     }
 
     // 正文就绪后统一刷新状态栏（页数 / 字数 / 视图模式）
     function refreshStatusbar() {
       updatePageInfo();
       updateWordCount();
+      updateSelCount();
     }
 
     function updateThemeBtn() {
@@ -2953,6 +3189,11 @@ body.focus-mode #sbResizer { display: none !important; }
           // （启动竞态）还是正常到达，都保证"自动定位"最终生效
           var at0 = activeTab();
           if (at0 && at0.path) scheduleTreeSync(at0);
+          // 恢复上次的字数统计口径（字符数 / 汉字数）
+          if (cfg && (cfg.word_count_mode === "han" || cfg.word_count_mode === "char")) {
+            wordCountMode = cfg.word_count_mode;
+          }
+          updateWordCountTip();
           setTimeout(refreshStatusbar, 120);
         }).catch(function () { cfgPending = false; });
         // 启动 2.5s 后自动检查新版本（异步不阻塞首屏；失败静默；可在帮助菜单关掉）
@@ -3256,6 +3497,14 @@ body.focus-mode #sbResizer { display: none !important; }
           applyIndent(fr, hit.indent);
           applyViewMode(fr);
           restoreScroll(fr, keep);
+          hlAttachTo(hit);              // 重渲染后重新装高亮交互与选区监听
+          try {
+            var _sd2 = fr.contentDocument;
+            if (_sd2) _sd2.addEventListener("selectionchange", function () {
+              if (hit.id === activeId) updateSelCount();
+            });
+          } catch (e) {}
+          if (hit.id === activeId) setTimeout(refreshStatusbar, 80);
           if (sbMode === "toc" && hit.id === activeId) buildOutline(0);
         };
         fr.srcdoc = p.html;
@@ -4694,18 +4943,45 @@ body.focus-mode #sbResizer { display: none !important; }
         doc.__pmHlWired = true;
         doc.addEventListener("mouseup", function (ev) { hlOnMouseUp(t, ev); }, true);
         doc.addEventListener("click", function (ev) {
-          if (t.editing) return;                    // 编辑时要能正常把光标放进高亮里改字
           var el = ev.target;
           var m = (el && el.closest) ? el.closest("mark.pm-hl") : null;
           if (!m) return;
           ev.preventDefault();
           ev.stopPropagation();
-          hlOpenEditor(t, m);
+          closeHlPop();
+          // 点高亮文字 = 自动选中整段（编辑 / 只读态一致），随后 Delete 可直接删标记
+          try {
+            var sel = doc.getSelection ? doc.getSelection() : null;
+            var rg = doc.createRange();
+            rg.selectNodeContents(m);
+            if (sel) { sel.removeAllRanges(); sel.addRange(rg); }
+          } catch (e) {}
         }, true);
         doc.addEventListener("keydown", function (ev) {
+          // Delete / Backspace：若已选中带高亮的文字，删掉标记本身（保留文字）
+          if (ev.key === "Delete" || ev.key === "Backspace") {
+            var s = doc.getSelection ? doc.getSelection() : null;
+            if (s && s.rangeCount && !s.isCollapsed) {
+              var rr = s.getRangeAt(0);
+              var any = false, mms = doc.querySelectorAll("mark.pm-hl");
+              for (var mi = 0; mi < mms.length; mi++) {
+                try { if (rr.intersectsNode(mms[mi])) { any = true; break; } } catch (e) {}
+              }
+              if (any) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                hlDeleteSelectedMarks(t);
+                return;
+              }
+            }
+          }
           if (ev.key === "Escape") {
             closeHlPop();
-            if (t.editing) { ev.preventDefault(); leaveEdit(t); }
+            // 高亮模式必须优先退出：旧代码在编辑态先 leaveEdit() 并 return，
+            // 导致「编辑模式下 Esc 关不掉高亮模式」（而色块只在编辑态显示）。
+            // 现在按一次 Esc 先取消高亮选定，再按一次才退出编辑模式。
+            if (hlToolOn) { ev.preventDefault(); hlCancel(false); return; }
+            if (t.editing) { ev.preventDefault(); leaveEdit(t); return; }
             return;
           }
           if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && (ev.key === "f" || ev.key === "F")) {
@@ -4717,6 +4993,11 @@ body.focus-mode #sbResizer { display: none !important; }
           if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === "s" || ev.key === "S")) {
             ev.preventDefault();                 // 焦点在正文里时 Ctrl+S 也要能存
             saveTab(t);
+            return;
+          }
+          // Ctrl+Z：交给浏览器原生逐步撤销，不拦截；撤销后由 input 防抖比对复位脏标记
+          if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && (ev.key === "z" || ev.key === "Z")) {
+            if (t.editing) setTimeout(function () { reconcileDirty(t); }, 0);
             return;
           }
           if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "H" || ev.key === "h")) {
@@ -4813,6 +5094,32 @@ body.focus-mode #sbResizer { display: none !important; }
       updateEditUI();
     }
 
+    // 重新比对正文与"上次保存/渲染基线"，据此设置或清除脏标记。
+    // 用于：撤回(undo)一路退回基线后，红点/保存键应复位。
+    var _reconT = null;
+    // 组字进行中不做比对：输入法候选未上屏时 buildText 很可能与基线不同，
+    // 若此时清掉脏标记，按钮会莫名变回「已保存」，让用户以为改动丢了。
+    function reconcileDirty(t) {
+      if (!t) return;
+      var pm = pmOf(t);
+      if (!pm) return;
+      var doc = editDocOf(t);
+      try { if (doc && doc.querySelector(".pm-composing")) return; } catch (e) {}
+      var dirty;
+      try {
+        var a = pm.buildText(), b = pm.baseText();
+        // buildText 统一用 \n，baseText 保留源文件原样（CRLF 文档每行带 \r）。
+        // 不规范化会把「没改动的 CRLF 文档」判成已改、或把真实改动误判成没改。
+        var NL = String.fromCharCode(10), CR = String.fromCharCode(13);
+        a = a.split(CR + NL).join(NL).split(CR).join(NL);
+        b = b.split(CR + NL).join(NL).split(CR).join(NL);
+        dirty = a !== b;
+      }
+      catch (e) { return; }   // buildText 在组字/选区异常时可能抛错，跳过本次
+      if (dirty) EDITED[t.id] = true; else delete EDITED[t.id];
+      updateEditUI();
+    }
+
     // ---- 通用确认弹窗：buttons = [{label, value, primary}]，返回选中的 value ----
     function askConfirm(title, msg, buttons) {
       return new Promise(function (resolve) {
@@ -4853,6 +5160,8 @@ body.focus-mode #sbResizer { display: none !important; }
       var t = activeTab();
       var btn = document.getElementById("editBtn");
       var sv = document.getElementById("saveBtn");
+      var ub = document.getElementById("undoBtn");
+      var fb = document.getElementById("fmtBar");
       var on = !!(t && t.editing);
       var dirty = !!(t && EDITED[t.id]);
       // 别的标签可能还有没保存的改动：保存键不能因为切走了就消失
@@ -4864,12 +5173,19 @@ body.focus-mode #sbResizer { display: none !important; }
         btn.title = on ? "退出编辑模式（Esc，有改动会先问你）"
                        : "进入编辑模式：可直接改正文，改完点「保存」才写回源文件";
       }
+      // 撤回：只在编辑模式下可用（非编辑态正文是只读，没有可撤回的内容）
+      if (ub) {
+        ub.disabled = !on;
+        ub.title = on ? "撤回修改（Ctrl+Z）：退回上一步编辑，可连续按多次"
+                     : "进入编辑模式后才能撤回修改";
+      }
       if (sv) {
-        sv.style.display = (on || anyDirty) ? "" : "none";
+        sv.style.display = "";   // 常驻显示；无改动时置灰禁用
         sv.disabled = !(dirty || anyDirty);
-        sv.style.opacity = (dirty || anyDirty) ? "1" : ".5";
         sv.textContent = (dirty || anyDirty) ? "保存" : "已保存";
       }
+      // 格式条：仅编辑模式下显示（含高亮；进编辑后才可格式化）
+      if (fb) fb.style.display = on ? "inline-flex" : "none";
       // 有未保存修改的标签挂个红点
       for (var i = 0; i < tabs.length; i++) {
         var el = tabs[i].el;
@@ -4895,20 +5211,132 @@ body.focus-mode #sbResizer { display: none !important; }
       var doc = editDocOf(t);
       if (!doc || doc.__pmEditWired) return;
       doc.__pmEditWired = true;
+      // 输入法组字标记：组字未上屏期间禁止 reconcile 清脏标记
+      try {
+        doc.addEventListener("compositionstart", function () {
+          try { if (pmOf(t) && pmOf(t).content) pmOf(t).content.classList.add("pm-composing"); } catch (e) {}
+        }, true);
+        doc.addEventListener("compositionend", function () {
+          try { if (pmOf(t) && pmOf(t).content) pmOf(t).content.classList.remove("pm-composing"); } catch (e) {}
+          // 上屏后的 input 会照常 markDirty；这里补一把确保标记被设上
+          markDirty(t);
+        }, true);
+      } catch (e) {}
       doc.addEventListener("input", function () {
         if (!t.editing) return;
         markDirty(t);
+        // 防抖比对：撤回/重做到基线后，让脏标记(红点/保存键)自动复位
+        if (_reconT) clearTimeout(_reconT);
+        _reconT = setTimeout(function () { reconcileDirty(t); }, 350);
       }, true);
-      // 粘贴统一转成纯文本，避免把外部网页的样式一股脑带进文档
+      // 复制：同时给出「渲染格式」与「Markdown 源码」，粘到 Word 保格式、粘到纯文本得源码
+      doc.addEventListener("copy", function (ev) {
+        if (!t.editing) return;
+        try {
+          var cd = ev.clipboardData || window.clipboardData;
+          var sel = doc.getSelection ? doc.getSelection() : null;
+          if (!cd || !sel || sel.isCollapsed || !sel.rangeCount) return;
+          var rg = sel.getRangeAt(0);
+          var box = doc.createElement("div");
+          box.appendChild(rg.cloneContents());
+          var html = box.innerHTML;
+          if (!html) return;
+          var md = copyRangeToMarkdown(box, t);
+          cd.setData("text/html", html);
+          cd.setData("text/plain", md || sel.toString());
+          ev.preventDefault();
+        } catch (e) {}
+      }, true);
+
+      // 粘贴：优先保留源格式（text/html），清理外部冗余样式；纯文本走原路径。
+      // 只保留 inlineMD 能无损还原为 Markdown 的标签，避免污染 .md。
       doc.addEventListener("paste", function (ev) {
         if (!t.editing) return;
         try {
-          var txt = (ev.clipboardData || window.clipboardData).getData("text/plain");
+          var cd = ev.clipboardData || window.clipboardData;
+          if (!cd) return;
+          var html = cd.getData("text/html");
+          if (html) {
+            var clean = sanitizePasteHtml(html, doc);
+            if (clean) {
+              ev.preventDefault();
+              doc.execCommand("insertHTML", false, clean);
+              return;
+            }
+          }
+          var txt = cd.getData("text/plain");
           if (txt == null) return;
           ev.preventDefault();
           doc.execCommand("insertText", false, txt);
         } catch (e) {}
       }, true);
+    }
+
+    // 把复制选区里的 DOM 转成 Markdown：块级节点逐块 blockMD，行内整体套一个 p 走 inlineMD
+    function copyRangeToMarkdown(box, t) {
+      try {
+        var pm = pmOf(t);
+        if (!pm || !pm.blockMD) return "";
+        if (!box.children.length) return box.textContent;
+        var out = [], kids = box.children;
+        for (var i = 0; i < kids.length; i++) {
+          var el = kids[i];
+          if (el.tagName === "BR") { out.push(""); continue; }
+          var s;
+          var inlineOnly = /^(SPAN|B|STRONG|I|EM|U|S|STRIKE|DEL|CODE|MARK|A|SUB|SUP|IMG|FONT)$/i.test(el.tagName);
+          if (inlineOnly) {
+            var wrap = box.ownerDocument.createElement("p");
+            while (el.firstChild) wrap.appendChild(el.firstChild);
+            s = pm.blockMD(wrap);
+          } else {
+            s = pm.blockMD(el);
+          }
+          if (s) out.push(s);
+        }
+        return out.join("\n\n");
+      } catch (e) { return ""; }
+    }
+
+    // 清理粘贴进来的外部 HTML：去掉 script/style/class/id/data-* 与无关 style，
+    // 把 font-weight:bold / font-style:italic 归一到 <b>/<i>（inlineMD 能还原成 **/*）
+    function sanitizePasteHtml(html, doc) {
+      try {
+        var box = doc.createElement("div");
+        box.innerHTML = html;
+        var drop = box.querySelectorAll("script,style,meta,link,head,title,iframe,object,embed,svg");
+        for (var i = drop.length - 1; i >= 0; i--) drop[i].parentNode.removeChild(drop[i]);
+        var all = box.querySelectorAll("*");
+        for (var j = 0; j < all.length; j++) {
+          var el = all[j];
+          var attrs = [], k;
+          for (k = el.attributes.length - 1; k >= 0; k--) {
+            var a = el.attributes[k].name.toLowerCase();
+            // style 先留住，下面专门归一化；其余非白名单属性一律清掉
+            if (a !== "href" && a !== "src" && a !== "alt" && a !== "title" && a !== "colspan" && a !== "rowspan" && a !== "type" && a !== "checked" && a !== "start" && a !== "style") {
+              el.removeAttribute(el.attributes[k].name);
+            }
+          }
+          var st = el.getAttribute("style");
+          if (st) {
+            var fw = /font-weight\s*:\s*(bold|[6-9]00)/i.test(st);
+            var fs = /font-style\s*:\s*italic/i.test(st);
+            var col = st.match(/color\s*:\s*([^;]+)/i);
+            var deco = /text-decoration[^;]*underline/i.test(st);
+            var keep = [];
+            if (col) keep.push("color:" + col[1].trim());
+            if (deco) keep.push("text-decoration:underline");
+            if (keep.length) el.setAttribute("style", keep.join(";"));
+            else el.removeAttribute("style");
+            if (fw || fs) {
+              var inner = el.innerHTML;
+              if (fw) inner = "<b>" + inner + "</b>";
+              if (fs) inner = "<i>" + inner + "</i>";
+              el.innerHTML = inner;
+            }
+          }
+        }
+        return box.innerHTML;
+      } catch (e) { return ""; }
     }
 
     function enterEdit(t) {
@@ -4917,33 +5345,150 @@ body.focus-mode #sbResizer { display: none !important; }
       var pm = pmOf(t);
       if (!pm) { setStatus("页面还没加载完，稍等一下再试"); return; }
       var doc = editDocOf(t);
+      var fr = t.iframe;
+      var y = ifScrollY(fr);        // 必须在改样式 / 聚焦之前读取当前阅读位置
       ensureEditStyle(doc);
       try {
         pm.content.setAttribute("contenteditable", "true");
         pm.content.setAttribute("spellcheck", "false");
         if (doc && doc.body) doc.body.classList.add("pm-editing");
         wireEditEvents(t);
-        pm.content.focus();
+        // 聚焦整个 contenteditable 会把光标放到文档开头，Chromium 随之把视图滚回第一页。
+        // preventScroll 阻止这一次自动滚动；兜底恢复见下方。
+        try { pm.content.focus({ preventScroll: true }); }
+        catch (e) { try { pm.content.focus(); } catch (e2) {} }
       } catch (e) { setStatus("进入编辑模式失败：" + e); return; }
       t.editing = true;
       closeFind();
       closeHlPop();
       updateEditUI();
+      if (y > 0) {
+        ifScrollTo(fr, y);          // 先同步落位（样式注入/聚焦可能触发重排）
+        restoreScroll(fr, y);       // 再带重试兜底，并保护会话位置不被瞬时 0 覆盖
+      }
+      // 把插入点放到当前可见区域，避免用户一打字浏览器又滚回文档开头。
+      // 放在 closeFind() 之后：它会 normalize() 文本节点，之前的 Range 会失效。
+      try {
+        var w = fr.contentWindow;
+        var r = (doc && doc.caretRangeFromPoint) ? doc.caretRangeFromPoint(28, 28) : null;
+        var sel = doc && doc.getSelection ? doc.getSelection() : null;
+        if (r && sel && pm.content.contains(r.startContainer)) {
+          sel.removeAllRanges(); sel.addRange(r);
+        }
+      } catch (e) {}
       setStatus("编辑中：直接改文字；改完点「保存」写回源文件（Ctrl+S）");
+    }
+
+    // 重渲染正文会重建 content.innerHTML，滚动位置必然归零。
+    // 统一在执行前记录、执行后恢复（带重试，等布局稳定），供保存/放弃修改复用。
+    function withScrollKept(t, fn) {
+      var fr = t && t.iframe;
+      var y = fr ? ifScrollY(fr) : 0;
+      try { fn(); } finally {
+        if (fr && y > 0) { ifScrollTo(fr, y); restoreScroll(fr, y); }
+      }
     }
 
     // 放弃改动：把正文按"上次保存/渲染的文本"重新画一遍
     function revertTab(t) {
       var pm = pmOf(t);
       if (!pm) return;
-      try {
-        pm.render(pm.baseText());
-        applyTheme(t.iframe);
-        hlAttachTo(t);
-        applyHighlightsFor(t);
-      } catch (e) {}
+      withScrollKept(t, function () {
+        try {
+          pm.render(pm.baseText());
+          applyTheme(t.iframe);
+          hlAttachTo(t);
+          applyHighlightsFor(t);
+        } catch (e) {}
+      });
       delete EDITED[t.id];
       updateEditUI();
+    }
+
+    // Word 式逐步撤回：把正文 contenteditable 退回上一步（可连续按）。
+    // 不碰源文件；若退回到了"上次保存/打开"的样子，脏标记会自动复位。
+    function undoEdit() {
+      var t = activeTab();
+      if (!t) { setStatus("先打开一个 .md 再编辑"); return; }
+      if (!t.editing) { setStatus("进入编辑模式后才能撤回修改"); return; }
+      var pm = pmOf(t), doc = editDocOf(t);
+      if (!pm || !doc) { setStatus("页面还没准备好"); return; }
+      try {
+        pm.content.focus();
+        doc.execCommand("undo", false, null);   // 浏览器原生逐步撤销
+      } catch (e) { setStatus("撤回失败：" + e); return; }
+      reconcileDirty(t);
+      setStatus("已撤回一步（Ctrl+Z 可继续）");
+    }
+
+    // 格式条：对编辑中的正文做加粗/斜体/下划线/删除线/上下标/字体颜色。
+    // 都通过 contenteditable 的原生 execCommand 实现，再由 inlineMD 拼回 Markdown。
+    var _fmtSavedRange = null;
+    function fmtSaveSel(t) {
+      try { var d = editDocOf(t), s = d && d.getSelection(); if (s && s.rangeCount) _fmtSavedRange = s.getRangeAt(0).cloneRange(); } catch (e) {}
+    }
+    function fmtRestoreSel(t) {
+      try { var d = editDocOf(t), s = d && d.getSelection(); if (s && _fmtSavedRange) { s.removeAllRanges(); s.addRange(_fmtSavedRange); } } catch (e) {}
+    }
+    // 「自动」字体色：去掉选中文字上的 span[style*=color] / font[color]，
+    // 回到主题默认色（不往 .md 里写任何颜色标记）。
+    function fmtAutoColor() {
+      var t = activeTab();
+      if (!t || !t.editing) { setStatus("进入编辑模式后才能格式化"); return; }
+      var pm = pmOf(t), doc = editDocOf(t);
+      if (!pm || !doc) return;
+      var sel = doc.getSelection ? doc.getSelection() : null;
+      if (!sel || !sel.rangeCount || sel.isCollapsed) { setStatus("先选中要恢复默认颜色的文字"); return; }
+      var range = sel.getRangeAt(0);
+      var nodes = pm.content.querySelectorAll('span[style*="color"], font[color]');
+      var n = 0;
+      for (var i = nodes.length - 1; i >= 0; i--) {
+        var el = nodes[i];
+        try { if (!range.intersectsNode(el)) continue; } catch (e) { continue; }
+        if (el.tagName === "FONT") {
+          el.removeAttribute("color");
+          if (!el.getAttribute("color") && !el.getAttribute("face") && !el.getAttribute("size")) {
+            while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
+            el.parentNode.removeChild(el);
+          }
+        } else {
+          el.style.color = "";
+          var st = (el.getAttribute("style") || "").trim();
+          if (st === "" || st === ";") {
+            el.removeAttribute("style");
+            if (!el.getAttribute("class")) {
+              while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
+              el.parentNode.removeChild(el);
+            }
+          }
+        }
+        n++;
+      }
+      if (!n) { setStatus("选中的文字没有自定义颜色"); return; }
+      markDirty(t);
+      if (_reconT) clearTimeout(_reconT);
+      _reconT = setTimeout(function () { reconcileDirty(t); }, 350);
+      setStatus("已恢复默认颜色（保存后写回源文件）");
+    }
+    function fmtExec(cmd, val) {
+      var t = activeTab();
+      if (!t || !t.editing) { setStatus("进入编辑模式后才能格式化"); return; }
+      var pm = pmOf(t), doc = editDocOf(t);
+      if (!pm || !doc) { setStatus("页面还没准备好"); return; }
+      try {
+        pm.content.focus();
+        if (cmd === "foreColor") {
+          doc.execCommand("styleWithCSS", false, true);
+          doc.execCommand("foreColor", false, val);
+          doc.execCommand("styleWithCSS", false, false);
+        } else {
+          doc.execCommand(cmd, false, val || null);
+        }
+      } catch (e) { setStatus("格式操作失败：" + e); return; }
+      markDirty(t);
+      if (_reconT) clearTimeout(_reconT);
+      _reconT = setTimeout(function () { reconcileDirty(t); }, 350);
+      setStatus("已应用格式（保存后写回源文件）");
     }
 
     function reallyLeave(t) {
@@ -5014,17 +5559,22 @@ body.focus-mode #sbResizer { display: none !important; }
         window.pywebview.api.save_md(t.path, text).then(function (r) {
           if (!r || r.error) { setStatus("保存失败：" + ((r && r.error) || "未知错误")); return; }
           delete EDITED[t.id];
-          try {
-            pm.render(text);                 // 用刚写进文件的内容重画，快照基线随之更新
-            applyTheme(t.iframe);
-            hlAttachTo(t);
-            applyHighlightsFor(t);           // 本机只读标注重新贴回（它们没写进文件）
-            if (findActive) onTabActivated(); // 查找高亮随重渲染丢了，重新贴回
-            if (sbMode === "toc" && t.id === activeId) buildOutline(0);
-            if (sbMode === "hl" && t.id === activeId) renderHlList();
-          } catch (e) {}
+          withScrollKept(t, function () {
+            try {
+              pm.render(text);                 // 用刚写进文件的内容重画，快照基线随之更新
+              applyTheme(t.iframe);
+              hlAttachTo(t);
+              applyHighlightsFor(t);           // 本机只读标注重新贴回（它们没写进文件）
+              if (findActive) onTabActivated(); // 查找高亮随重渲染丢了，重新贴回
+              if (sbMode === "toc" && t.id === activeId) buildOutline(0);
+              if (sbMode === "hl" && t.id === activeId) renderHlList();
+            } catch (e) {}
+          });
           updateEditUI();
-          if (t.editing) { try { pm.content.focus(); } catch (e) {} }   // 保存后接着写，不用再点一下
+          if (t.editing) {                       // 保存后接着写，不用再点一下；但别把视图滚回第一页
+            try { pm.content.focus({ preventScroll: true }); }
+            catch (e) { try { pm.content.focus(); } catch (e2) {} }
+          }
           var nm = r.backup ? r.backup.split(/[\\\/]/).pop() : "";
           setStatus(r.unchanged ? "内容没有变化" : ("已保存" + (nm ? "，原文件已备份为 " + nm : "")));
           if (opts.leave) reallyLeave(t);
@@ -5070,6 +5620,8 @@ body.focus-mode #sbResizer { display: none !important; }
       try {
         var eb = document.getElementById("editBtn");
         if (eb) eb.addEventListener("click", function (e) { e.stopPropagation(); toggleEdit(); });
+        var ub = document.getElementById("undoBtn");
+        if (ub) ub.addEventListener("click", function (e) { e.stopPropagation(); undoEdit(); });
         var sb = document.getElementById("saveBtn");
         if (sb) sb.addEventListener("click", function (e) { e.stopPropagation(); saveTab(); });
         document.addEventListener("keydown", function (e) {
@@ -5125,18 +5677,15 @@ body.focus-mode #sbResizer { display: none !important; }
       var chip = document.getElementById("hlChip");
       if (chip) chip.style.background = HL_HEX[hlColor] || HL_HEX.y;
       var b = document.getElementById("hlChipBtn");
-      if (b) b.title = "当前高亮颜色：" + (HL_NAMES[hlColor] || "黄") + "（点这里换色）";
-    }
-    function updateHlToolUI() {
-      var b = document.getElementById("hlBtn");
       if (b) {
+        // 已去掉单独的「▌」开关：色块本身兼作「高亮模式已开启」的指示灯
         b.classList.toggle("on", hlToolOn);
         b.title = hlToolOn
-          ? "高亮工具已开启：选中文字立刻标注；再点一次关闭"
-          : "高亮工具：开启后选中文字立刻用当前颜色标注";
+          ? "高亮模式已开启（" + (HL_NAMES[hlColor] || "黄") + "）：选中文字即标注；再点一下本按钮或按 Esc 退出。点 ▾ 换颜色"
+          : "点一下进入高亮模式（选中文字即标注），再点一下退出；点右侧 ▾ 选颜色";
       }
-      updateHlChip();
     }
+    function updateHlToolUI() { updateHlChip(); }
     function toggleHlTool(on) {
       hlToolOn = (typeof on === "boolean") ? on : !hlToolOn;
       updateHlToolUI();
@@ -5146,6 +5695,45 @@ body.focus-mode #sbResizer { display: none !important; }
       setStatus((t && t.editing)
         ? "高亮模式：选中即高亮，保存后写进文件"
         : "高亮模式：选中即标注（" + (HL_NAMES[hlColor] || "黄") + "）");
+    }
+    // 删除当前选区内的高亮标记（保留文字）。只读态删配置里的标注，
+    // 编辑态撤销 ==文字== 形成的 mark。不改变高亮模式的开关状态。
+    function hlDeleteSelectedMarks(t) {
+      t = t || activeTab();
+      var cleared = 0;
+      try {
+        var doc = t && hlDocOf(t);
+        var sel = doc && doc.getSelection ? doc.getSelection() : null;
+        if (sel && sel.rangeCount && !sel.isCollapsed) {
+          var r = sel.getRangeAt(0);
+          var marks = doc.querySelectorAll("mark.pm-hl");
+          var ids = [], plain = [];
+          for (var i = 0; i < marks.length; i++) {
+            try {
+              if (!r.intersectsNode(marks[i])) continue;
+              var hid = marks[i].getAttribute("data-hid");
+              if (hid) { if (ids.indexOf(hid) < 0) ids.push(hid); }   // 只读态：配置里的标注
+              else plain.push(marks[i]);                                // 编辑态：写进文档的 ==文字==
+            } catch (e) {}
+          }
+          for (var j = 0; j < ids.length; j++) { hlRemove(t, ids[j]); cleared++; }
+          for (var k = plain.length - 1; k >= 0; k--) { hlUnwrap(plain[k]); cleared++; }
+          // 编辑态移除了标注要标脏，否则「保存」不会亮，改动写不回 .md
+          if (cleared && t && t.editing) markDirty(t);
+        }
+      } catch (e) {}
+      if (cleared) setStatus("已删除 " + cleared + " 处高亮标记（文字已保留）");
+      else setStatus("请先点一下高亮文字，选中整段后再按 Delete");
+      return cleared;
+    }
+
+    // 纯退出高亮模式（按钮再点一下 / Esc），不碰选区里的标注
+    function hlCancel(removeSelected) {
+      var cleared = removeSelected ? hlDeleteSelectedMarks(activeTab()) : 0;
+      toggleHlTool(false);
+      setStatus(cleared
+        ? "已移除 " + cleared + " 处高亮标记，并退出高亮模式"
+        : "已退出高亮模式");
     }
     function closeHlPick() {
       var p = document.getElementById("hlPick");
@@ -5174,35 +5762,166 @@ body.focus-mode #sbResizer { display: none !important; }
       try {
         var st = document.getElementById("sbToggleBtn");
         if (st) st.addEventListener("click", function (e) { e.stopPropagation(); toggleSbPanel(); });
-        var hb = document.getElementById("hlBtn");
-        if (hb) hb.addEventListener("click", function (e) { e.stopPropagation(); toggleHlTool(); });
         var cb = document.getElementById("hlChipBtn");
         var pk = document.getElementById("hlPick");
+        // 按钮已移出 fmtBar（非编辑态也要能用），单独补上 mousedown 保护：
+        // 编辑态点它时不让 contenteditable 失焦，选区不丢。
+        if (cb) cb.addEventListener("mousedown", function (e) { e.preventDefault(); });
         if (cb) cb.addEventListener("click", function (e) {
           e.stopPropagation();
-          if (pk && pk.style.display === "block") { closeHlPick(); return; }
-          openHlPick(cb);
+          // ▾ 只负责打开色板选颜色；点按钮主体 = 开/关高亮模式（点一下开、再点一下关）
+          if (e.target && e.target.closest && e.target.closest(".hl-caret")) {
+            if (pk && pk.style.display === "block") { closeHlPick(); return; }
+            openHlPick(cb);
+            return;
+          }
+          closeHlPick();
+          toggleHlTool();
         });
         if (pk) pk.addEventListener("click", function (e) {
           e.stopPropagation();
+          // 「移除选中标注」：只删选区里的高亮，不改变高亮模式的开关状态
+          if (e.target && e.target.closest && e.target.closest("#hlPickOff")) {
+            closeHlPick();
+            hlDeleteSelectedMarks(activeTab());
+            return;
+          }
           var b = (e.target && e.target.closest) ? e.target.closest(".hl-sw") : null;
           if (!b) return;
           var c = b.getAttribute("data-c");
           if (!HL_COLORS[c]) return;
+          // 选色只改颜色，不自动开关高亮模式；开关一律由按钮本身负责
           hlColor = c;
           saveCfg({ hl_color: c });
           updateHlChip();
           closeHlPick();
-          if (!hlToolOn) toggleHlTool(true);
-          else setStatus("高亮颜色：" + (HL_NAMES[c] || "") + " — 选中文字即可标注");
+          setStatus("高亮颜色已改为「" + (HL_NAMES[c] || "") + "」（点高亮按钮可开/关高亮模式）");
+        });
+        // ---- 格式条：加粗/斜体/下划线/删除线/上下标/字体颜色 ----
+        // mousedown 阻止默认，避免点击按钮时 contenteditable 失焦、丢失选区
+        var fmtBtns = document.querySelectorAll("#fmtBar .fmt-btn");
+        for (var fi = 0; fi < fmtBtns.length; fi++) {
+          fmtBtns[fi].addEventListener("mousedown", function (e) { e.preventDefault(); });
+        }
+        var fmtMap = { fmtBold: "bold", fmtItalic: "italic", fmtUnder: "underline",
+                       fmtStrike: "strikeThrough", fmtSup: "superscript", fmtSub: "subscript" };
+        Object.keys(fmtMap).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", function (e) { e.stopPropagation(); fmtExec(fmtMap[id]); });
+        });
+        // ---- 字体颜色：Excel 风格预设色板（自动 / 主题颜色 / 标准色 / 其他颜色）----
+        var fcBtn = document.getElementById("fmtColor");
+        var fcInput = document.getElementById("fmtColorInput");
+        var fcPick = document.getElementById("fcPick");
+        // 主题色基色（Office 默认主题第一行）+ 标准色
+        var FC_BASE = ["#FFFFFF", "#000000", "#E7E6E6", "#44546A", "#4472C4",
+                       "#ED7D31", "#A5A5A5", "#FFC000", "#5B9BD5", "#70AD47"];
+        var FC_STD = ["#C00000", "#FF0000", "#FFC000", "#FFFF00", "#92D050",
+                      "#00B050", "#00B0F0", "#0070C0", "#002060", "#7030A0"];
+        function fcMix(hex, target, k) {   // 与白/黑混合，生成主题色的浅色/深色变体
+          var a = parseInt(hex.slice(1), 16), b = parseInt(target.slice(1), 16);
+          var r = Math.round(((a >> 16) & 255) * (1 - k) + ((b >> 16) & 255) * k);
+          var g = Math.round(((a >> 8) & 255) * (1 - k) + ((b >> 8) & 255) * k);
+          var bl = Math.round((a & 255) * (1 - k) + (b & 255) * k);
+          return "#" + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+        }
+        function fcSwatch(hex, grid) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "fc-sw";
+          b.style.background = hex;
+          b.title = hex.toUpperCase();
+          b.setAttribute("data-hex", hex);
+          b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+          b.addEventListener("click", function (e) {
+            e.preventDefault(); e.stopPropagation();
+            fcApplyColor(hex);
+          });
+          grid.appendChild(b);
+        }
+        (function buildFcPalette() {
+          var g = document.getElementById("fcThemeGrid");
+          if (g) {
+            var rows = [FC_BASE];
+            [0.8, 0.6, 0.4].forEach(function (k) {
+              rows.push(FC_BASE.map(function (c) { return fcMix(c, "#FFFFFF", k); }));
+            });
+            [0.25, 0.5].forEach(function (k) {
+              rows.push(FC_BASE.map(function (c) { return fcMix(c, "#000000", k); }));
+            });
+            rows.forEach(function (row) {
+              row.forEach(function (c) { fcSwatch(c, g); });
+            });
+          }
+          var s = document.getElementById("fcStdGrid");
+          if (s) FC_STD.forEach(function (c) { fcSwatch(c, s); });
+        })();
+        function closeFcPick() { if (fcPick) fcPick.style.display = "none"; }
+        function openFcPick(anchor) {
+          if (!fcPick || !anchor) return;
+          closeHlPick();
+          fcPick.style.display = "block";
+          var r = anchor.getBoundingClientRect();
+          var w = fcPick.offsetWidth, h = fcPick.offsetHeight;
+          var left = Math.round(r.left + r.width / 2 - w / 2);
+          if (left < 6) left = 6;
+          if (left + w > window.innerWidth - 6) left = window.innerWidth - w - 6;
+          var top = Math.round(r.bottom + 6);
+          if (top + h > window.innerHeight - 6) top = Math.round(r.top - h - 6);
+          if (top < 6) top = 6;
+          fcPick.style.left = left + "px";
+          fcPick.style.top = top + "px";
+        }
+        function fcApplyColor(hex) {
+          fmtRestoreSel(activeTab());
+          fmtExec("foreColor", hex);
+          var aEl = document.querySelector("#fmtColor .fmt-color-a");
+          if (aEl) aEl.style.borderBottomColor = hex;
+          closeFcPick();
+        }
+        if (fcPick) fcPick.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        if (fcBtn) fcBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (fcPick && fcPick.style.display === "block") { closeFcPick(); return; }
+          fmtSaveSel(activeTab());          // 记住选区，选完颜色再恢复
+          openFcPick(fcBtn);
+        });
+        var fcAuto = document.getElementById("fcAuto");
+        if (fcAuto) fcAuto.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          fmtRestoreSel(activeTab());
+          fmtAutoColor();
+          closeFcPick();
+          var aEl = document.querySelector("#fmtColor .fmt-color-a");
+          if (aEl) aEl.style.borderBottomColor = "";
+        });
+        var fcMore = document.getElementById("fcMore");
+        if (fcMore) fcMore.addEventListener("click", function (e) {
+          e.stopPropagation();
+          closeFcPick();
+          fmtSaveSel(activeTab());
+          if (fcInput) fcInput.click();
+        });
+        if (fcInput) fcInput.addEventListener("input", function () {
+          fmtRestoreSel(activeTab());
+          fmtExec("foreColor", this.value);
+          var aEl = document.querySelector("#fmtColor .fmt-color-a");
+          if (aEl) aEl.style.borderBottomColor = this.value;
         });
         document.addEventListener("click", function (e) {
-          if (!pk || pk.style.display !== "block") return;
-          if (cb && cb.contains(e.target)) return;
-          closeHlPick();
+          if (pk && pk.style.display === "block" && !(cb && cb.contains(e.target))) closeHlPick();
+          if (fcPick && fcPick.style.display === "block" &&
+              !(fcBtn && fcBtn.contains(e.target)) && !fcPick.contains(e.target)) closeFcPick();
         });
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") closeHlPick();
+          if (e.key === "Escape") {
+            closeHlPick();
+            closeFcPick();
+            // 焦点在父窗口 UI（不在输入框）时，Esc 退出高亮模式
+            var tg = e.target;
+            var inField = tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.isContentEditable);
+            if (!inField && hlToolOn) hlCancel(false);
+          }
           if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "f" || e.key === "F")) {
             e.preventDefault(); openFind(); return;
           }
@@ -5273,6 +5992,9 @@ body.focus-mode #sbResizer { display: none !important; }
         if (sbTwo) sbTwo.addEventListener("click", function (e) { e.stopPropagation(); setViewMode("two"); });
         var sbFocus = document.getElementById("sbFocus");
         if (sbFocus) sbFocus.addEventListener("click", function (e) { e.stopPropagation(); toggleFocus(); });
+        // 字数统计：点一下在「字符数 / 汉字数」之间切换
+        var sbWords = document.getElementById("sbWords");
+        if (sbWords) sbWords.addEventListener("click", function (e) { e.stopPropagation(); toggleWordCountMode(); });
         var sl = document.getElementById("sbZoomSlider");
         if (sl) sl.addEventListener("input", function (e) {
           e.stopPropagation();
@@ -5301,6 +6023,45 @@ body.focus-mode #sbResizer { display: none !important; }
     })();
 
     window.__addTab = function (p) { addTab(p); };
+    // 正文链接点击后由 iframe 调来：把链接按当前 md 文件所在目录解析并打开。
+    // 外部链接 → 系统默认浏览器；相对 .md → 本窗口新标签；其它本地文件 → 系统默认程序。
+    function __dirOf(p) { if (!p) return ''; var i = p.replace(/\\/g, '/').lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
+    function __resolveRel(baseDir, rel) {
+      var b = (baseDir || '').replace(/\\/g, '/').replace(/\/$/, '');
+      var parts = (b + '/' + rel.replace(/\\/g, '/')).split('/');
+      var out = [];
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (p === '' || p === '.') continue;
+        if (p === '..') { if (out.length && out[out.length - 1] !== '..') out.pop(); else out.push('..'); }
+        else out.push(p);
+      }
+      return out.join('/');
+    }
+    window.__pmHandleLink = function (href) {
+      try {
+        var t = activeTab();
+        var h = (href || '').trim();
+        if (!h) return;
+        if (/^(https?:|mailto:|ftp:|tel:|news:)/i.test(h)) {       // 外部链接 → 浏览器
+          if (hasApi() && window.pywebview.api.open_url) window.pywebview.api.open_url(h);
+          return;
+        }
+        var abs = h;
+        var m = t && t.path ? t.path : '';
+        if (m && !/^[a-z]:[\\/]/i.test(h) && h.charAt(0) !== '/' && h.indexOf('://') < 0 && h.indexOf('\\\\') !== 0) {
+          abs = __resolveRel(__dirOf(m), h);                      // 相对链接拼到 md 所在目录
+        }
+        if (/\.(md|markdown)$/i.test(abs) && hasApi() && window.pywebview.api.open_md_path) {
+          window.pywebview.api.open_md_path(abs).then(function (p) {
+            if (p && !p.error && window.__addTab) window.__addTab(p);
+            else if (hasApi() && window.pywebview.api.open_url) window.pywebview.api.open_url(abs);
+          }).catch(function () { if (window.pywebview.api.open_url) window.pywebview.api.open_url(abs); });
+          return;
+        }
+        if (hasApi() && window.pywebview.api.open_url) window.pywebview.api.open_url(abs);
+      } catch (e) {}
+    };
     // 调试/自检用：外部可以直接读写正文字号（不参与正常交互）
     window.__pmZoom = {
       set: function (v) { setScale(v); },

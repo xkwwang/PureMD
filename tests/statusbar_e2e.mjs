@@ -103,10 +103,23 @@ async function main() {
   check(!!m, "页数显示格式正确（" + pageTxt + "）");
   check(m && +m[2] >= 1, "总页数 >= 1");
 
-  // 3) 字数 > 0
+  // 3) 字数：默认「字符数」，点一下切换为「汉字数」，再点一下切回
   const wordsTxt = await cdp.eval(`document.getElementById('sbWords').textContent`);
-  const wm = /^(\d+) 个字$/.exec(wordsTxt || "");
-  check(wm && +wm[1] > 0, "字数统计 > 0（" + wordsTxt + "）");
+  const wm = /^(\d+) 个字符$/.exec(wordsTxt || "");
+  check(wm && +wm[1] > 0, "字数统计为字符数且 > 0（" + wordsTxt + "）");
+  const charCount = wm ? +wm[1] : 0;
+
+  await cdp.eval(`document.getElementById('sbWords').click()`);
+  await sleep(200);
+  const hanTxt = await cdp.eval(`document.getElementById('sbWords').textContent`);
+  const hm = /^(\d+) 个汉字$/.exec(hanTxt || "");
+  check(hm && +hm[1] > 0, "点一下切换为汉字数且 > 0（" + hanTxt + "）");
+  check(hm && charCount > +hm[1], "汉字数严格小于字符数（英文/数字/标点不计入汉字）");
+
+  await cdp.eval(`document.getElementById('sbWords').click()`);
+  await sleep(200);
+  const backTxt = await cdp.eval(`document.getElementById('sbWords').textContent`);
+  check(backTxt === wordsTxt, "再点一下切回字符数且数值不变（" + backTxt + "）");
 
   // 4) 滚动到底部 → 当前页推进（总页数不变）
   const total = m ? +m[2] : 0;

@@ -177,6 +177,9 @@ def _setup_document(doc, orientation="portrait", font=None, size=None, margin="n
     normal = doc.styles["Normal"]
     normal.font.size = Pt(size or 11)
     _set_style_fonts(normal, LATIN_FONT, font or BODY_EA_FONT)
+    # 正文两端对齐（导出预览里看到的也是这个效果）。标题、列表、表格单元格
+    # 会各自带样式 / 显式对齐，不受 Normal 的这个设置影响。
+    normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     for lvl in range(1, 7):
         try:
             st = doc.styles["Heading %d" % lvl]
@@ -242,6 +245,24 @@ def _make_md():
         md.inline.ruler.before("emphasis", "pm_mark", _mark_rule)
     except Exception:
         pass
+    # markdown-it 默认拒绝 file: 协议 → 本地文件链接退化成纯文本。
+    # 放行 file:，其余仍走默认校验（不放宽 javascript: 等危险协议）。
+    try:
+        _default_validate = md.validateLink
+
+        def _allow_file(url):
+            u = str(url or "").strip()
+            if u.lower().startswith("file:"):
+                return True
+            return _default_validate(url)
+
+        md.validateLink = _allow_file
+    except Exception:
+        pass
+    # 【根治】与浏览器端一致：不让 markdown-it 用 encodeURI 改写 href/src。
+    # 路径在整条渲染/导出管线里始终保持源文件原样，避免中文路径编码导致的
+    # 图片映射查不到、保存回写污染 .md 等反复出现的问题。
+    md.normalizeLink = lambda url: url
     return md
 
 
@@ -320,6 +341,10 @@ class _Converter:
         self.para = None
         p = self.doc.add_paragraph(style=info["style"])
         pf = p.paragraph_format
+        # 正文两端对齐：显式写入段落，避免只靠 Normal 样式继承在个别 Word 版本失效。
+        # 标题（带 Heading 样式）保持原样，由标题样式决定。
+        if info["style"] is None:
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         left = 0.6 * len(self.list_stack) + 0.5 * self.quote_depth
         if info["hanging"]:
             pf.left_indent = Cm(left + 0.45)
@@ -440,6 +465,8 @@ class _Converter:
             self._flush()
         p = self.doc.add_paragraph()
         pf = p.paragraph_format
+        # 代码保持左对齐：两端对齐会把等宽代码里的空格拉散、破坏缩进
+        pf.alignment = WD_ALIGN_PARAGRAPH.LEFT
         left = 0.6 * len(self.list_stack) + 0.5 * self.quote_depth
         if left > 0:
             pf.left_indent = Cm(left)

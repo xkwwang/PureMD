@@ -9,9 +9,11 @@ __pycache__/
 # ---- 分发包与旧构建（体积大，不入库；发布走 GitHub Releases） ----
 dist_share/
 md_preview_app/_old_*/
-md_preview_app/_build_test/
+md_preview_app/_build_*/
 md_preview_app/PureMD/
 md_preview_app/open_md_preview/
+# 本地 exe 备份（每次重建留档，仅本机）
+md_preview_app/*.bak_*
 
 # ---- 运行时实例注册表 / 分窗会话（多窗口，不入库） ----
 mdpreview/.instances/

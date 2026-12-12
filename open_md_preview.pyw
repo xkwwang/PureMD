@@ -21,6 +21,9 @@ import md2docx          # Markdown → .docx 导出（解析参数与浏览器�
 TEMPLATE_REL = os.path.join("mdpreview", "template.html")
 HUB_REL = os.path.join("mdpreview", "hub.html")
 OVERRIDES_REL = os.path.join("mdpreview", "wb_overrides.css")
+# 本地 Mermaid UMD 引擎（离线，无 CDN）。仅当文档含 ```mermaid 块时才内联进 srcdoc，
+# 普通文档不承担这 3MB 体积；srcdoc 的 about: 基址无法引用相对路径，必须整段内联。
+MERMAID_REL = os.path.join("mdpreview", "mermaid.min.js")
 LOCK_REL = os.path.join("mdpreview", ".hub.lock")
 PLACEHOLDER = "/*__EMBED_JSON_B64__*/"
 PRIMARY_PORT = 54321
@@ -261,6 +264,18 @@ def render_to_html(md_path):
             html = html.replace("</body>", style + "</body>", 1)
     except Exception:
         pass
+    # Mermaid 技术路线框图：按需内联渲染引擎（纯离线，不联网、不写文件）。
+    # 用 ^\s*```mermaid 逐行匹配，避免正文里提到 "mermaid" 这个词就误注入。
+    try:
+        if re.search(r"^\s*```\s*mermaid\b", text, re.M | re.I):
+            mmd_path = os.path.join(script_dir(), MERMAID_REL)
+            mmd = open(mmd_path, encoding="utf-8").read()
+            # 库源码中若出现 </script 会提前闭合 <script> 标签，转义为等价的 <\/script
+            mmd = mmd.replace("</script", "<\\/script")
+            html = html.replace("</head>",
+                                '<script id="pm-mermaid-lib">' + mmd + "</script></head>", 1)
+    except Exception:
+        pass          # 缺库时前端会显示明确提示，不影响其他文档正常预览
     return html
 
 
@@ -582,10 +597,10 @@ body{font-family:"__FONT__","Times New Roman",serif;font-size:__SIZE__pt;line-he
 h1,h2,h3,h4,h5,h6{font-family:"黑体",sans-serif;color:#000;margin:14pt 0 6pt;line-height:1.4;}
 h1{font-size:1.7em} h2{font-size:1.5em} h3{font-size:1.3em}
 h4{font-size:1.15em} h5{font-size:1em} h6{font-size:1em}
-p{margin:0 0 6pt;}
+p{margin:0 0 6pt;text-align:justify;}
 __INDENT__
-ul,ol{margin:6pt 0;padding-left:22pt;} li{margin:2pt 0;}
-blockquote{margin:8pt 0;padding:4pt 0 4pt 10pt;border-left:3px solid #d0d7de;color:#57606a;}
+ul,ol{margin:6pt 0;padding-left:22pt;} li{margin:2pt 0;text-align:justify;}
+blockquote{margin:8pt 0;padding:4pt 0 4pt 10pt;border-left:3px solid #d0d7de;color:#57606a;text-align:justify;}
 pre{background:#f6f8fa;border:1px solid #e1e4e8;padding:6pt 8pt;font-family:Consolas,monospace;font-size:9pt;white-space:pre-wrap;border-radius:4px;margin:8pt 0;}
 code{font-family:Consolas,monospace;background:#f0f1f3;padding:1px 3px;font-size:.9em;}
 pre code{background:transparent;padding:0;}
@@ -747,7 +762,7 @@ def save_config(obj):
 
 
 APP_NAME = "PureMD"
-APP_VERSION = "1.5.8"
+APP_VERSION = "1.6.0"
 # 发布到 GitHub 后，把这里填成你的 Releases API 地址（留空则不做更新检查），例如：
 #   https://api.github.com/repos/<你的用户名>/<仓库名>/releases/latest
 UPDATE_CHECK_URL = "https://api.github.com/repos/xkwwang/PureMD/releases/latest"

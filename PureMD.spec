@@ -3,10 +3,11 @@
 #
 # 原则：「只装运行时真正会用到的东西」——把原先宽泛的 collect_submodules /
 # 整个 mdpreview 目录打包，换成精确清单 + 显式排除，在保证功能不变的前提下
-# 把安装包压到最小。运行时真正需要的资源只有 mdpreview 下这 3 个文件：
+# 把安装包压到最小。运行时真正需要的资源只有 mdpreview 下这 4 个文件：
 #   hub.html         —— 多标签宿主界面
 #   template.html    —— Markdown 渲染模板（含 GitHub 风格样式）
 #   wb_overrides.css —— WorkBuddy 同款排版覆盖层
+#   mermaid.min.js   —— 本地 Mermaid UMD 引擎（框图渲染，按需内联进 srcdoc，离线）
 # 其余（wb_markdown.css 是抽取 WorkBuddy 样式时的分析底稿、md_preview.ico 是
 # 构建期图标）都不参与运行，因此不再打进包里。
 from PyInstaller.utils.hooks import collect_data_files
@@ -15,6 +16,7 @@ datas = [
     ('mdpreview/hub.html', 'mdpreview'),
     ('mdpreview/template.html', 'mdpreview'),
     ('mdpreview/wb_overrides.css', 'mdpreview'),
+    ('mdpreview/mermaid.min.js', 'mdpreview'),
 ]
 # pywebview 的 js/、lib/（WebView2 / WinForms 运行时）是运行时必需的
 datas += collect_data_files('webview')
